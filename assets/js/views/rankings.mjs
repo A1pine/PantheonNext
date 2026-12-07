@@ -225,7 +225,7 @@ function compareSummary(a, b) {
     ["stars", a.metrics.stars, b.metrics.stars, formatCompact],
     ["forks", a.metrics.forks, b.metrics.forks, formatCompact],
     ["mentionable users", a.metrics.contributors, b.metrics.contributors, formatCompact],
-    ["star change", a.delta?.stars, b.delta?.stars, formatSigned],
+    ["star change", a.delta?.stars, b.delta?.stars, formatCompact],
   ];
   const groups = new Map();
   for (const [label, aValue, bValue, formatter] of comparisons) {
