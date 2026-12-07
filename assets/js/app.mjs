@@ -11,6 +11,7 @@ import {
 import * as overviewView from "./views/overview.mjs";
 import * as rankingsView from "./views/rankings.mjs";
 import * as detailView from "./views/detail.mjs";
+import * as methodView from "./views/method.mjs";
 
 const THEME_KEY = "pantheon-theme";
 const main = document.getElementById("main");
@@ -135,6 +136,7 @@ async function render() {
     overview: overviewView,
     rankings: rankingsView,
     repo: detailView,
+    method: methodView,
   };
   const view = views[route.view];
   if (!view) {
