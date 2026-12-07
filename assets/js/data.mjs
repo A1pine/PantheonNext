@@ -4,6 +4,10 @@
  * The manifest is the primary source of truth.  When it is unavailable the
  * client falls back to a bounded set of candidate dates so a fresh checkout
  * still works without reproducing the old day-by-day 404 burst.
+ *
+ * Fetches are shared and never aborted by a single caller: an aborted caller
+ * stops waiting immediately, while the cached request finishes for whoever
+ * navigates back to it.
  */
 
 import { parseDateKey, shiftDateKey, todayKey } from "./format.mjs";
@@ -13,6 +17,8 @@ const SNAPSHOT_FILE = /^(science|general)_([0-9]{8})\.json$/;
 const MAX_LATEST_CANDIDATES = 4;
 const FALLBACK_LATEST_PROBES = 3;
 const FALLBACK_PREVIOUS_PROBES = 3;
+const FALLBACK_SERIES_POINTS = 3;
+const NOT_FOUND = Symbol("notFound");
 
 export class DataError extends Error {
   constructor(message, { code = "data", url = null, status = null } = {}) {
@@ -26,6 +32,47 @@ export class DataError extends Error {
 
 export function isAbortError(error) {
   return error?.name === "AbortError";
+}
+
+function abortError() {
+  return new DOMException("Aborted", "AbortError");
+}
+
+function withSignal(start, signal) {
+  if (!signal) return start();
+  if (signal.aborted) return Promise.reject(abortError());
+
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let promise = null;
+
+    function cleanup() {
+      signal.removeEventListener("abort", onAbort);
+    }
+    function settle(callback, value) {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      callback(value);
+    }
+    function onAbort() {
+      settle(reject, abortError());
+    }
+
+    signal.addEventListener("abort", onAbort, { once: true });
+    try {
+      promise = start();
+    } catch (error) {
+      settle(reject, error);
+      return;
+    }
+    if (signal.aborted) onAbort();
+
+    promise.then(
+      (value) => settle(resolve, value),
+      (error) => settle(reject, error)
+    );
+  });
 }
 
 function isCategory(value) {
@@ -94,6 +141,11 @@ function uniqueCandidates(values) {
   return dates;
 }
 
+function scoreRowsForDate(rows, date) {
+  if (!Array.isArray(rows)) return [];
+  return rows.filter((row) => row?.calculated_at === date);
+}
+
 export function createDataClient({
   baseUrl,
   fetchImpl,
@@ -112,7 +164,7 @@ export function createDataClient({
     return new URL(path, root).toString();
   }
 
-  async function requestJSON(path, { signal } = {}) {
+  async function requestJSON(path) {
     const url = urlFor(path);
     if (cache.has(url)) return cache.get(url);
 
@@ -120,7 +172,6 @@ export function createDataClient({
       let response;
       try {
         response = await request(url, {
-          signal,
           headers: { Accept: "application/json" },
         });
       } catch (error) {
@@ -131,7 +182,7 @@ export function createDataClient({
         });
       }
 
-      if (response.status === 404) return null;
+      if (response.status === 404) return NOT_FOUND;
       if (!response.ok) {
         throw new DataError(`Request failed with HTTP ${response.status}`, {
           code: "http",
@@ -142,7 +193,8 @@ export function createDataClient({
 
       try {
         return await response.json();
-      } catch {
+      } catch (error) {
+        if (isAbortError(error)) throw error;
         throw new DataError(`Invalid JSON at ${url}`, {
           code: "parse",
           url,
@@ -154,7 +206,7 @@ export function createDataClient({
     try {
       return await pending;
     } catch (error) {
-      cache.delete(url);
+      if (cache.get(url) === pending) cache.delete(url);
       throw error;
     }
   }
@@ -162,7 +214,9 @@ export function createDataClient({
   async function manifest() {
     if (!manifestPromise) {
       manifestPromise = requestJSON("./status/index.json")
-        .then(parseManifest)
+        .then((payload) =>
+          payload === NOT_FOUND ? null : parseManifest(payload)
+        )
         .catch((error) => {
           if (isAbortError(error)) throw error;
           return null;
@@ -171,46 +225,52 @@ export function createDataClient({
     return manifestPromise;
   }
 
-  async function heatRows(category, { signal } = {}) {
+  async function heatRows(category) {
     if (!isCategory(category)) return null;
     try {
-      const payload = await requestJSON(`./scores/${category}_heat.json`, {
-        signal,
-      });
-      return Array.isArray(payload) ? payload : null;
+      const payload = await requestJSON(`./scores/${category}_heat.json`);
+      return payload === NOT_FOUND || !Array.isArray(payload) ? null : payload;
     } catch (error) {
       if (isAbortError(error)) throw error;
       return null;
     }
   }
 
-  async function historyRows(category, { signal } = {}) {
+  async function historyRows(category) {
     if (!isCategory(category)) return null;
     try {
-      const payload = await requestJSON(`./scores/${category}_history.json`, {
-        signal,
-      });
-      return Array.isArray(payload) ? payload : null;
+      const payload = await requestJSON(`./scores/${category}_history.json`);
+      return payload === NOT_FOUND || !Array.isArray(payload) ? null : payload;
     } catch (error) {
       if (isAbortError(error)) throw error;
       return null;
     }
   }
 
-  async function snapshotRows(category, date, { signal } = {}) {
-    if (!isCategory(category) || parseDateKey(date) === null) return null;
+  async function loadSnapshot(category, date) {
+    if (!isCategory(category) || parseDateKey(date) === null) {
+      return { rows: null, error: null };
+    }
     try {
-      const payload = await requestJSON(`./status/${category}_${date}.json`, {
-        signal,
-      });
-      return Array.isArray(payload) ? payload : null;
+      const payload = await requestJSON(`./status/${category}_${date}.json`);
+      if (payload === NOT_FOUND) return { rows: null, error: null };
+      if (!Array.isArray(payload)) {
+        return {
+          rows: null,
+          error: new DataError("Snapshot payload is not a list", {
+            code: "parse",
+            url: urlFor(`./status/${category}_${date}.json`),
+          }),
+        };
+      }
+      return { rows: payload, error: null };
     } catch (error) {
       if (isAbortError(error)) throw error;
-      return null;
+      return { rows: null, error };
     }
   }
 
-  async function latest(category, { signal } = {}) {
+  async function latestInternal(category) {
     if (!isCategory(category)) {
       throw new DataError(`Unknown category: ${category}`, { code: "config" });
     }
@@ -219,10 +279,11 @@ export function createDataClient({
     const pending = (async () => {
       const [manifestValue, heat] = await Promise.all([
         manifest(),
-        heatRows(category, { signal }),
+        heatRows(category),
       ]);
-
+      const today = todayKey(now());
       const candidates = [];
+
       if (manifestValue) {
         candidates.push(
           ...manifestValue.categories[category].dates.slice(0, 3)
@@ -231,19 +292,27 @@ export function createDataClient({
       const fallbackHeatDate = heatDate(heat);
       if (fallbackHeatDate) candidates.push(fallbackHeatDate);
 
-      if (candidates.length === 0) {
-        const today = todayKey(now());
-        for (let offset = 0; offset < FALLBACK_LATEST_PROBES; offset += 1) {
-          candidates.push(shiftDateKey(today, -offset));
-        }
+      // A stale heat file must not be the only date we try.
+      for (let offset = 0; offset < FALLBACK_LATEST_PROBES; offset += 1) {
+        candidates.push(shiftDateKey(today, -offset));
       }
 
       const tried = uniqueCandidates(candidates).slice(0, MAX_LATEST_CANDIDATES);
+      let lastError = null;
+
       for (const date of tried) {
-        const snapshot = await snapshotRows(category, date, { signal });
-        if (snapshot) {
-          return { category, date, snapshot, heat };
+        const result = await loadSnapshot(category, date);
+        if (result.rows) {
+          return { category, date, snapshot: result.rows, heat };
         }
+        if (result.error) lastError = result.error;
+      }
+
+      if (lastError) {
+        throw new DataError(
+          `Snapshot data could not be loaded: ${lastError.message}`,
+          { code: lastError.code, url: lastError.url, status: lastError.status }
+        );
       }
 
       throw new DataError(
@@ -256,20 +325,22 @@ export function createDataClient({
     try {
       return await pending;
     } catch (error) {
-      latestCache.delete(category);
+      if (latestCache.get(category) === pending) latestCache.delete(category);
       throw error;
     }
   }
 
-  async function previous(category, beforeDate, { signal } = {}) {
+  async function previousInternal(category, beforeDate, signal) {
     const manifestValue = await manifest();
+    if (signal?.aborted) throw abortError();
     let candidates = [];
 
     if (manifestValue) {
       candidates = manifestValue.categories[category].dates
         .filter((date) => date < beforeDate)
         .slice(0, 3);
-    } else {
+    }
+    if (candidates.length === 0) {
       for (
         let offset = 1;
         offset <= FALLBACK_PREVIOUS_PROBES;
@@ -280,29 +351,57 @@ export function createDataClient({
     }
 
     for (const date of uniqueCandidates(candidates)) {
-      const rows = await snapshotRows(category, date, { signal });
-      if (rows) return { date, rows };
+      if (signal?.aborted) throw abortError();
+      const result = await loadSnapshot(category, date);
+      if (result.rows) return { date, rows: result.rows };
     }
     return null;
   }
 
-  async function series(category, { limit = 8, signal } = {}) {
-    const current = await latest(category, { signal });
+  async function seriesInternal(category, { limit = 8 } = {}, signal) {
+    const current = await latestInternal(category);
+    if (signal?.aborted) throw abortError();
     const manifestValue = await manifest();
-    const allDates = manifestValue
-      ? manifestValue.categories[category].dates
+    const manifestDates = manifestValue
+      ? manifestValue.categories[category].dates.filter(
+          (date) => date < current.date
+        )
       : [];
-    const ordered = uniqueCandidates([
-      current.date,
-      ...allDates.filter((date) => date < current.date),
-    ]).slice(0, Math.max(1, limit));
+
+    const older = [];
+    if (manifestDates.length === 0) {
+      let cursor = current.date;
+      const attempts = Math.min(
+        FALLBACK_SERIES_POINTS,
+        Math.max(0, limit - 1)
+      );
+      for (let index = 0; index < attempts; index += 1) {
+        if (signal?.aborted) throw abortError();
+        const previousSnapshot = await previousInternal(
+          category,
+          cursor,
+          signal
+        );
+        if (!previousSnapshot) break;
+        older.push(previousSnapshot.date);
+        cursor = previousSnapshot.date;
+      }
+    } else {
+      older.push(...manifestDates);
+    }
+
+    const ordered = uniqueCandidates([current.date, ...older]).slice(
+      0,
+      Math.max(1, limit)
+    );
 
     const entries = [];
     for (const date of ordered) {
+      if (signal?.aborted) throw abortError();
       const rows =
         date === current.date
           ? current.snapshot
-          : await snapshotRows(category, date, { signal });
+          : (await loadSnapshot(category, date)).rows;
       if (rows) entries.push({ date, rows });
     }
 
@@ -311,27 +410,32 @@ export function createDataClient({
     );
   }
 
-  async function bundle(
+  async function bundleInternal(
     category,
-    { signal, withPrevious = true, withHistory = false, withSeries = false } = {}
+    { withPrevious = true, withHistory = false, withSeries = false } = {},
+    signal
   ) {
-    const current = await latest(category, { signal });
+    const current = await latestInternal(category);
+    if (signal?.aborted) throw abortError();
     const [previousSnapshot, history] = await Promise.all([
-      withPrevious ? previous(category, current.date, { signal }) : null,
-      withHistory ? historyRows(category, { signal }) : null,
+      withPrevious ? previousInternal(category, current.date, signal) : null,
+      withHistory ? historyRows(category) : null,
     ]);
+    if (signal?.aborted) throw abortError();
     const seriesValue = withSeries
-      ? await series(category, { signal })
+      ? await seriesInternal(category, {}, signal)
       : null;
+    const heatDateValue = heatDate(current.heat);
 
     return {
       category,
       date: current.date,
       snapshot: current.snapshot,
-      heatRows: Array.isArray(current.heat) ? current.heat : [],
+      heatDate: heatDateValue,
+      heatRows: scoreRowsForDate(current.heat, current.date),
       previousDate: previousSnapshot?.date || null,
       previousRows: previousSnapshot?.rows || [],
-      historyRows: Array.isArray(history) ? history : [],
+      historyRows: scoreRowsForDate(history, current.date),
       series: seriesValue,
     };
   }
@@ -343,12 +447,20 @@ export function createDataClient({
   }
 
   return {
-    bundle,
-    history: historyRows,
-    latest,
+    bundle: (category, { signal, ...options } = {}) =>
+      withSignal(() => bundleInternal(category, options, signal), signal),
+    history: (category, { signal } = {}) =>
+      withSignal(() => historyRows(category), signal),
+    latest: (category, { signal } = {}) =>
+      withSignal(() => latestInternal(category), signal),
     manifest,
     refresh,
-    series,
-    snapshot: snapshotRows,
+    series: (category, { signal, limit } = {}) =>
+      withSignal(() => seriesInternal(category, { limit }, signal), signal),
+    snapshot: (category, date, { signal } = {}) =>
+      withSignal(
+        () => loadSnapshot(category, date).then((result) => result.rows),
+        signal
+      ),
   };
 }
