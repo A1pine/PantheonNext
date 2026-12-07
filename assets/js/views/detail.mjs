@@ -571,7 +571,7 @@ export async function render(root, { category, owner, name, client, signal }) {
     el(
       "section",
       { class: "detail-section" },
-      sectionHead("Score composition", "Weighted components before heat blending"),
+      sectionHead("Score composition", "Before heat blending"),
       compositionSection(row),
       el(
         "p",
