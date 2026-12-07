@@ -59,6 +59,26 @@ def build_snapshot_index(
     }
 
 
+def write_json_atomic(file_path: Path, payload: Any) -> Path:
+    """Write JSON through a temporary file so readers never see a partial file."""
+    file_path = Path(file_path)
+    descriptor, temp_name = tempfile.mkstemp(
+        dir=str(file_path.parent), prefix=f".{file_path.stem}-", suffix=".tmp"
+    )
+    temp_path = Path(temp_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream, indent=2, ensure_ascii=False, default=str)
+            stream.write("\n")
+        os.replace(temp_path, file_path)
+    finally:
+        # mkstemp created the file; remove it if replace failed or was skipped.
+        if temp_path.exists():
+            temp_path.unlink()
+
+    return file_path
+
+
 def write_snapshot_index(status_dir: Path) -> Path:
     """Atomically write ``status/index.json`` and return its path."""
     status_dir = Path(status_dir)
@@ -66,20 +86,4 @@ def write_snapshot_index(status_dir: Path) -> Path:
         entry.name for entry in status_dir.iterdir() if entry.is_file()
     )
     index = build_snapshot_index(names)
-    target = status_dir / "index.json"
-
-    descriptor, temp_name = tempfile.mkstemp(
-        dir=str(status_dir), prefix=".index-", suffix=".tmp"
-    )
-    temp_path = Path(temp_name)
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-            json.dump(index, stream, indent=2, ensure_ascii=False)
-            stream.write("\n")
-        os.replace(temp_path, target)
-    finally:
-        # mkstemp created the file; remove it if replace failed or was skipped.
-        if temp_path.exists():
-            temp_path.unlink()
-
-    return target
+    return write_json_atomic(status_dir / "index.json", index)

@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
-from snapshot_index import write_snapshot_index
+from snapshot_index import write_json_atomic, write_snapshot_index
 
 # ===================== Global Configuration =====================
 TOKEN = os.getenv("PANTHEON_TOKEN")
@@ -111,8 +111,7 @@ def save_birth_cache(category: str, cache_map: Dict[str, str]):
     birth_file = BIRTH_DIR / f"{category}_birth.json"
     export_list = [{"repo": k, "created_at": v} for k, v in cache_map.items()]
     try:
-        with open(birth_file, "w", encoding="utf-8") as f:
-            json.dump(export_list, f, indent=2, ensure_ascii=False)
+        write_json_atomic(birth_file, export_list)
         print(
             f"✅ [Birth Cache SAVE] Write {len(export_list)} entries to {birth_file.name}"
         )
@@ -427,8 +426,7 @@ def process_target_config(config_file_name: str):
         return
 
     all_results.sort(key=lambda x: x["stars"], reverse=True)
-    with open(output_file, "w", encoding="utf-8") as f:
-        json.dump(all_results, f, indent=2, ensure_ascii=False, default=str)
+    write_json_atomic(output_file, all_results)
     print(
         f"\nSaved status result: {output_file.name} (repos fetched: {len(all_results)})"
     )
@@ -482,18 +480,18 @@ if __name__ == "__main__":
     if not validate_token():
         exit(1)
 
-    clean_old_files()
-    print("\n" + "-" * 60 + "\n")
-
-    existing_configs = [f for f in os.listdir(REPOS_DIR) if f in TARGET_CONFIGS]
-    if not existing_configs:
-        print(f"Error Target files {TARGET_CONFIGS} not found under {REPOS_DIR}")
-        exit(0)
-
-    print(
-        f"Start processing (target config count: {len(existing_configs)}) : {existing_configs}\n"
-    )
     try:
+        clean_old_files()
+        print("\n" + "-" * 60 + "\n")
+
+        existing_configs = [f for f in os.listdir(REPOS_DIR) if f in TARGET_CONFIGS]
+        if not existing_configs:
+            print(f"Error Target files {TARGET_CONFIGS} not found under {REPOS_DIR}")
+            exit(0)
+
+        print(
+            f"Start processing (target config count: {len(existing_configs)}) : {existing_configs}\n"
+        )
         for file_name in existing_configs:
             process_target_config(file_name)
             if STOP_FLAG:
