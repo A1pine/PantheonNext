@@ -1,16 +1,24 @@
+import { createDataClient, isAbortError } from "./data.mjs";
 import { buildOverviewHash, parseHash } from "./router.mjs";
 import {
   el,
+  errorBlock,
   scrollToTop,
   setActiveNav,
   setDocumentTitle,
   setSnapshotChip,
 } from "./ui.mjs";
+import * as overviewView from "./views/overview.mjs";
 
 const THEME_KEY = "pantheon-theme";
 const main = document.getElementById("main");
 const themeButton = document.querySelector('[data-role="theme"]');
 const skipLink = document.querySelector('[data-role="skip"]');
+const client = createDataClient();
+
+let renderToken = 0;
+let routeController = null;
+let lastRouteKey = null;
 
 skipLink?.addEventListener("click", (event) => {
   event.preventDefault();
@@ -61,35 +69,86 @@ try {
   // matchMedia is optional; the inline boot script already picked a theme.
 }
 
+function categoryLabel(category) {
+  return category === "general" ? "General" : "Science";
+}
+
+function routeTitle(route) {
+  if (route.view === "method") return "Method";
+  if (route.view === "repo") return `${route.owner}/${route.name}`;
+  if (route.view === "rankings") {
+    return `Rankings · ${categoryLabel(route.category)}`;
+  }
+  return `Overview · ${categoryLabel(route.category)}`;
+}
+
 function placeholder(route) {
   return el(
     "section",
     { class: "page-head" },
-    el("p", { class: "eyebrow", text: "Pantheon · Under construction" }),
-    el("h1", { class: "page-title" }, "The observatory is being assembled."),
+    el("p", { class: "eyebrow", text: "Pantheon" }),
+    el("h1", { class: "page-title" }, "This view is being assembled."),
     el("p", {
       class: "page-lede",
-      text: `The rebuilt ${route.view} view is loading its data layer.`,
+      text: `The ${route.view} view is not wired yet. The editorial shell and the data layer are in place.`,
     })
   );
 }
 
-function routeTitle(route) {
-  const category = route.category === "general" ? "General" : "Science";
-  if (route.view === "method") return "Method";
-  if (route.view === "repo") return `${route.owner}/${route.name}`;
-  if (route.view === "rankings") return `Rankings · ${category}`;
-  return `Overview · ${category}`;
+function showError(error) {
+  const missing = error?.code === "missing";
+  main.replaceChildren(
+    errorBlock({
+      title: missing ? "No snapshot is available" : "The snapshot could not be loaded",
+      body: missing
+        ? `${error.message} Serve the project over HTTP and check that status/ contains a recent snapshot.`
+        : `${error.message} Check that the site is served over HTTP and that the snapshot and score files are present.`,
+      onRetry: () => {
+        client.refresh();
+        render();
+      },
+    })
+  );
 }
 
-function render() {
+async function render() {
   const route = parseHash(window.location.hash);
   const category = route.category || "science";
+  const routeKey = `${route.view}|${category}|${route.owner || ""}|${
+    route.name || ""
+  }`;
+  const scroll = lastRouteKey !== null && routeKey !== lastRouteKey;
+  lastRouteKey = routeKey;
+
   setActiveNav(route.view, category);
   setSnapshotChip(null);
   setDocumentTitle(routeTitle(route));
-  scrollToTop();
-  main.replaceChildren(placeholder(route));
+  if (scroll) scrollToTop();
+
+  routeController?.abort();
+  routeController = new AbortController();
+  const token = ++renderToken;
+
+  if (route.view !== "overview") {
+    main.replaceChildren(placeholder(route));
+    return;
+  }
+
+  main.setAttribute("aria-busy", "true");
+  main.replaceChildren(overviewView.skeleton());
+
+  try {
+    await overviewView.render(main, {
+      category,
+      client,
+      signal: routeController.signal,
+    });
+  } catch (error) {
+    if (isAbortError(error) || token !== renderToken) return;
+    showError(error);
+  } finally {
+    if (token === renderToken) main.removeAttribute("aria-busy");
+  }
 }
 
 if (!window.location.hash) {
