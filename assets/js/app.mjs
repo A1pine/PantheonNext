@@ -10,6 +10,7 @@ import {
 } from "./ui.mjs";
 import * as overviewView from "./views/overview.mjs";
 import * as rankingsView from "./views/rankings.mjs";
+import * as detailView from "./views/detail.mjs";
 
 const THEME_KEY = "pantheon-theme";
 const main = document.getElementById("main");
@@ -133,6 +134,7 @@ async function render() {
   const views = {
     overview: overviewView,
     rankings: rankingsView,
+    repo: detailView,
   };
   const view = views[route.view];
   if (!view) {
@@ -147,6 +149,8 @@ async function render() {
     await view.render(main, {
       category,
       state: route.state,
+      owner: route.owner,
+      name: route.name,
       client,
       signal: routeController.signal,
     });
