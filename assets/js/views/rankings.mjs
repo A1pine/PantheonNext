@@ -314,7 +314,7 @@ export async function render(root, { category, state, client, signal }) {
   const gapDays = bundle.previousDate
     ? daysBetweenKeys(bundle.previousDate, bundle.date)
     : null;
-  const todayVote = voteStore.getToday();
+  let todayVote = voteStore.getToday();
   let selected = selectionsByCategory.get(category);
   if (!selected) {
     selected = new Map();
@@ -537,6 +537,7 @@ export async function render(root, { category, state, client, signal }) {
   }
 
   function renderRows() {
+    todayVote = voteStore.getToday();
     const { filtered, page } = filteredPage();
     const rowOptions = {
       category,

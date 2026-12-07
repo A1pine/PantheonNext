@@ -396,15 +396,17 @@ export async function render(root, { category, client, signal }) {
   root.replaceChildren(
     masthead,
     kpis,
-    pickedRow
-      ? el(
-          "p",
-          { class: "pick-note" },
-          "Your pick today · ",
-          repoLink(pickedRow, category, "pick-note-link"),
-          " →"
-        )
-      : null,
+    ...(pickedRow
+      ? [
+          el(
+            "p",
+            { class: "pick-note" },
+            "Your pick today · ",
+            repoLink(pickedRow, category, "pick-note-link"),
+            " →"
+          ),
+        ]
+      : []),
     ...notices,
     el("div", { class: "overview-grid" }, heatPanel, moversPanel),
     el("div", { class: "overview-grid" }, pulsePanel, recentPanel)
