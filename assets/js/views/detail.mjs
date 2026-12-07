@@ -138,8 +138,8 @@ function pickBar(category, row) {
           {
             class: "button button-primary pick-button",
             type: "button",
-            onClick: () => {
-              const result = voteStore.vote(category, row.name);
+            onClick: async () => {
+              const result = await voteStore.vote(category, row.name);
               if (!result.ok && result.reason === "storage-unavailable") {
                 status.textContent =
                   "This browser blocks local storage, so the pick cannot be saved.";
