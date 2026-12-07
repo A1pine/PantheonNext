@@ -52,7 +52,7 @@ export PANTHEON_TOKEN=ghp_xxxxxxxx
 .venv/bin/python score.py         # 生成 scores/*.json
 ```
 
-`fetch_stats.py` 只保留最近 7 天的快照，并在结束时原子写入 `status/index.json`。`score.py` 的增量依赖精确的 1/3/7 天前的快照；缺少对应日期时，热度窗口会回退到「年龄修正后基础分的 50%」，页面会明确标注。
+`fetch_stats.py` 保留最近 8 天的快照（D-7 到 D，确保 7 日窗口有基线），并在结束时原子写入 `status/index.json`。`score.py` 的增量依赖精确的 1/3/7 天前的快照；缺少对应日期时，热度窗口会回退到「年龄修正后基础分的 50%」，页面会明确标注。
 
 ## 测试
 

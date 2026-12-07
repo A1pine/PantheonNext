@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
+from data_retention import retention_cutoff
 from snapshot_index import write_json_atomic, write_snapshot_index
 
 # ===================== Global Configuration =====================
@@ -51,7 +52,8 @@ for folder in (REPOS_DIR, STATUS_DIR, BIRTH_DIR):
     folder.mkdir(exist_ok=True)
 
 TODAY = datetime.now().strftime("%Y%m%d")
-MAX_KEEP_DAYS = 7
+# score.py needs the exact D-7 snapshot, so keep eight files: D-7 through D.
+MAX_KEEP_DAYS = 8
 STOP_FLAG = False
 
 
@@ -67,8 +69,7 @@ signal.signal(signal.SIGINT, handle_signal)
 def clean_old_files():
     print("[Cleaner] Start scanning expired status files...")
     now = datetime.now()
-    cutoff = now - timedelta(days=MAX_KEEP_DAYS)
-    cutoff_date = cutoff.date()
+    cutoff_date = retention_cutoff(now, MAX_KEEP_DAYS)
     print(
         f"[Cleaner] Now local date: {now.date()}, cutoff date (delete if <=): {cutoff_date}"
     )
@@ -503,6 +504,6 @@ if __name__ == "__main__":
 
     print("=" * 80)
     print(
-        f"All target config files processed! Results stored in {STATUS_DIR}, retention: {MAX_KEEP_DAYS} days"
+        f"All target config files processed! Results stored in {STATUS_DIR}, retention: {MAX_KEEP_DAYS} days (includes the D-7 scoring window)"
     )
     print("=" * 80)

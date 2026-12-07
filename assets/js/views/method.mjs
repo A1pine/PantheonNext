@@ -107,7 +107,7 @@ export function render(root) {
         ...section(
           "Snapshots, gaps and freshness",
           el("p", {
-            text: "The GitHub Action runs daily around 16:00 UTC and keeps the seven most recent snapshot files. If a run fails, or a repository is missing from an older file, the exact 1-, 3- or 7-day comparison may be unavailable; Pantheon shows the gap instead of interpolating.",
+            text: "The GitHub Action runs daily around 16:00 UTC and keeps eight snapshot files (D-7 through D) so the seven-day window has a baseline. If a run fails, or a repository is missing from an older file, the exact 1-, 3- or 7-day comparison may be unavailable; Pantheon shows the gap instead of interpolating.",
           }),
           el("p", {
             text: "The interface always names the snapshot date it is showing. A snapshot older than two days is marked as stale. Scores are only merged when their calculated_at date matches the snapshot date; otherwise the repository is shown as unscored and the mismatch is explained.",
