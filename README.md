@@ -74,6 +74,7 @@ Pantheon/
 ├── fetch_stats.py              # GitHub GraphQL snapshots -> status/
 ├── score.py                    # Heat calculation -> scores/
 ├── snapshot_index.py           # status/index.json manifest writer
+├── data_retention.py           # D-7-aware snapshot retention helper
 ├── repos/                      # Watchlists (science.json, general.json)
 ├── status/                     # Daily snapshots (D-7 through D, 8 files)
 ├── scores/                     # Heat summaries and score history
