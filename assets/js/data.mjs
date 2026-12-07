@@ -118,7 +118,16 @@ export function parseManifest(value) {
     }
 
     dates.sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
-    categories[category] = { valid: true, dates, files };
+    // An explicitly empty category (dates: [], files: {}) is authoritative.
+    // A category that lists dates but yields no valid file mapping is broken
+    // and must not suppress the bounded fallback.
+    const explicitlyEmpty =
+      raw.dates.length === 0 && Object.keys(raw.files).length === 0;
+    categories[category] = {
+      valid: dates.length > 0 || explicitlyEmpty,
+      dates,
+      files,
+    };
   }
 
   return {
