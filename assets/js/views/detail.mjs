@@ -71,18 +71,11 @@ export function skeleton() {
 }
 
 function backLink(category) {
-  const link = el(
+  return el(
     "a",
     { class: "back-link", href: buildRankingsHash(category) },
     "← All projects"
   );
-  link.addEventListener("click", (event) => {
-    if (window.history.length > 1) {
-      event.preventDefault();
-      window.history.back();
-    }
-  });
-  return link;
 }
 
 function metricCard(definition, row, previousDate) {
@@ -209,17 +202,23 @@ function compositionSection(row) {
 function incrementsSection(row) {
   const increments = row.history?.increment_data;
   const windows = ["inc_1d", "inc_3d", "inc_7d"];
-  const hasAnyValue =
-    increments &&
-    windows.some((window) =>
-      Object.values(increments[window] || {}).some((value) => value !== null)
-    );
 
+  if (!increments) {
+    return emptyBlock({
+      label: "History unavailable",
+      title: "No score-history row for this snapshot",
+      body: "The heat summary can exist without a matching history row. Increments and component details stay unavailable until score.py writes one for this date.",
+    });
+  }
+
+  const hasAnyValue = windows.some((window) =>
+    Object.values(increments[window] || {}).some((value) => value !== null)
+  );
   if (!hasAnyValue) {
     return emptyBlock({
-      label: "Baseline only",
-      title: "No increments recorded yet",
-      body: "The first snapshot has no earlier file to compare against. Daily, three-day and seven-day increments appear after the next score run.",
+      label: "No comparable windows",
+      title: "No increments were recorded",
+      body: "The history row exists, but no earlier snapshot matched the required 1-, 3- or 7-day offsets. Gaps in the snapshot history also produce this state.",
     });
   }
 
@@ -319,12 +318,6 @@ export async function render(root, { category, owner, name, client, signal }) {
     ["3-day", row.heat?.threeDay],
     ["7-day", row.heat?.sevenDay],
   ];
-  const increments = row.history?.increment_data;
-  const hasIncrements =
-    increments &&
-    ["inc_1d", "inc_3d", "inc_7d"].some((window) =>
-      Object.values(increments[window] || {}).some((value) => value !== null)
-    );
   const trendPoints = buildRepoSeries(bundle.series, row.key, "stars");
   const trend = trendFigure(trendPoints, {
     label: `Stars · ${row.name}`,
@@ -430,9 +423,7 @@ export async function render(root, { category, owner, name, client, signal }) {
     ),
     el("p", {
       class: "panel-foot",
-      text: hasIncrements
-        ? "Period scores use the recorded daily, three-day and seven-day activity windows."
-        : "Period scores fall back to the base score when no earlier snapshot provides an increment.",
+      text: "Period scores use recorded 1-, 3- and 7-day increments where a matching snapshot exists; otherwise they use 50% of the age-adjusted base score.",
     })
   );
 
