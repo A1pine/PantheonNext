@@ -12,6 +12,7 @@ import {
   formatRelative,
   formatScore,
   formatSigned,
+  shiftDateKey,
   todayKey,
 } from "../../assets/js/format.mjs";
 
@@ -91,6 +92,14 @@ test("formatRelative switches units and direction", () => {
   assert.equal(formatRelative("not-a-date", now), "Unknown");
   assert.equal(formatRelative("2026-02-30T12:00:00Z", now), "Unknown");
   assert.equal(formatRelative(null, now), "Unknown");
+});
+
+test("shiftDateKey moves across month and year boundaries", () => {
+  assert.equal(shiftDateKey("20261208", -7), "20261201");
+  assert.equal(shiftDateKey("20260101", -1), "20251231");
+  assert.equal(shiftDateKey("20240229", 1), "20240301");
+  assert.equal(shiftDateKey("bad", 1), null);
+  assert.equal(shiftDateKey("20240101", "nope"), null);
 });
 
 test("todayKey uses the local calendar date", () => {
