@@ -350,7 +350,9 @@ export async function render(root, { category, client, signal }) {
       "Movers",
       bundle.previousDate
         ? `Stars since ${formatDateKey(bundle.previousDate)}`
-        : "No earlier snapshot"
+        : bundle.previousError
+          ? "History unavailable"
+          : "No earlier snapshot"
     ),
     movers.items.length
       ? moverList(movers.items, bundle, category)
