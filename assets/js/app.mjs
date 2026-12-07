@@ -9,6 +9,7 @@ import {
   setSnapshotChip,
 } from "./ui.mjs";
 import * as overviewView from "./views/overview.mjs";
+import * as rankingsView from "./views/rankings.mjs";
 
 const THEME_KEY = "pantheon-theme";
 const main = document.getElementById("main");
@@ -129,17 +130,23 @@ async function render() {
   routeController = new AbortController();
   const token = ++renderToken;
 
-  if (route.view !== "overview") {
+  const views = {
+    overview: overviewView,
+    rankings: rankingsView,
+  };
+  const view = views[route.view];
+  if (!view) {
     main.replaceChildren(placeholder(route));
     return;
   }
 
   main.setAttribute("aria-busy", "true");
-  main.replaceChildren(overviewView.skeleton());
+  main.replaceChildren(view.skeleton(route));
 
   try {
-    await overviewView.render(main, {
+    await view.render(main, {
       category,
+      state: route.state,
       client,
       signal: routeController.signal,
     });

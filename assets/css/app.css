@@ -305,6 +305,18 @@ main:focus {
   font-size: 12px;
 }
 
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 .notice {
   margin: 24px 0 0;
   padding: 10px 0 10px 14px;
@@ -1000,6 +1012,10 @@ main:focus {
   white-space: nowrap;
 }
 
+.mobile-sort {
+  display: none;
+}
+
 .table-scroll {
   overflow-x: auto;
   border-top: 1px solid var(--line-strong);
@@ -1077,7 +1093,7 @@ main:focus {
 }
 
 .rank-table .rank-cell {
-  width: 40px;
+  width: 76px;
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--muted);
@@ -1159,14 +1175,29 @@ main:focus {
 }
 
 .compare-check {
-  width: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
 }
 
 .compare-check input {
   width: 15px;
   height: 15px;
+  margin: 0;
   accent-color: var(--accent);
   cursor: pointer;
+}
+
+.compare-caption {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.rank-table th.compare-check-cell {
+  width: 68px;
 }
 
 .compare-check input:disabled {
@@ -1201,14 +1232,16 @@ main:focus {
 }
 
 .compare-tray {
-  position: sticky;
+  position: fixed;
+  right: 0;
   bottom: 0;
-  z-index: 10;
+  left: 0;
+  z-index: 25;
   display: flex;
   align-items: center;
   gap: 14px;
   min-height: 58px;
-  padding: 10px 0;
+  padding: 10px var(--gutter);
   border-top: 1px solid var(--line-strong);
   background: var(--canvas);
 }
@@ -1289,6 +1322,18 @@ main:focus {
   justify-content: space-between;
   gap: 12px;
   margin-top: 12px;
+}
+
+.rank-card-foot-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.rank-card.is-selected {
+  background: var(--surface-2);
 }
 
 /* Dialog */
@@ -2025,7 +2070,22 @@ dialog::backdrop {
     flex-basis: 100%;
   }
 
+  .toolbar .select-input {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .text-input,
+  .select-input {
+    font-size: 16px;
+  }
+
+  .mobile-sort {
+    display: block;
+  }
+
   .result-count {
+    flex-basis: 100%;
     margin-left: 0;
   }
 
