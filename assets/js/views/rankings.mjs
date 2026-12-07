@@ -10,11 +10,13 @@ import {
 } from "../metrics.mjs";
 import {
   daysBetweenKeys,
+  formatAgeDays,
   formatCompact,
   formatDateKey,
   formatRelative,
   formatScore,
   formatSigned,
+  todayKey,
 } from "../format.mjs";
 import {
   categoryTabs,
@@ -24,6 +26,7 @@ import {
   heatCell,
   iconSearch,
   languageCell,
+  notice,
   rankingsSkeleton,
   repoLink,
   setDocumentTitle,
@@ -106,12 +109,14 @@ function pickMark(row, category, todayVote) {
     : null;
 }
 
-function tableRow(row, { category, selected, onToggle, previousDate, todayVote }) {
+function tableRow(row, { category, selected, onToggle, previousDate, previousError, todayVote }) {
   const deltaTitle = row.inPrevious
     ? `Since ${formatDateKey(previousDate)}`
-    : previousDate
-      ? "Not present in the earlier snapshot"
-      : "No earlier snapshot";
+    : previousError
+      ? "The earlier snapshot could not be read"
+      : previousDate
+        ? "Not present in the earlier snapshot"
+        : "No earlier snapshot";
   const rank = row.heatRank === null ? "—" : String(row.heatRank).padStart(2, "0");
   const lastCommit = row.lastActivity.commit ? (
     el(
@@ -153,12 +158,14 @@ function tableRow(row, { category, selected, onToggle, previousDate, todayVote }
   );
 }
 
-function cardItem(row, { category, selected, onToggle, previousDate, todayVote }) {
+function cardItem(row, { category, selected, onToggle, previousDate, previousError, todayVote }) {
   const deltaTitle = row.inPrevious
     ? `Since ${formatDateKey(previousDate)}`
-    : previousDate
-      ? "Not present in the earlier snapshot"
-      : "No earlier snapshot";
+    : previousError
+      ? "The earlier snapshot could not be read"
+      : previousDate
+        ? "Not present in the earlier snapshot"
+        : "No earlier snapshot";
 
   return el(
     "li",
@@ -314,6 +321,11 @@ export async function render(root, { category, state, client, signal }) {
   const gapDays = bundle.previousDate
     ? daysBetweenKeys(bundle.previousDate, bundle.date)
     : null;
+  const ageDays = Math.max(0, daysBetweenKeys(bundle.date, todayKey()) ?? 0);
+  const heatMismatch =
+    bundle.heatDate && bundle.heatDate !== bundle.date
+      ? bundle.heatDate
+      : null;
   let todayVote = voteStore.getToday();
   let selected = selectionsByCategory.get(category);
   if (!selected) {
@@ -544,6 +556,7 @@ export async function render(root, { category, state, client, signal }) {
       selected,
       onToggle: toggleSelection,
       previousDate: bundle.previousDate,
+      previousError: bundle.previousError,
       todayVote,
     };
 
@@ -673,6 +686,18 @@ export async function render(root, { category, state, client, signal }) {
     compare.open();
   });
 
+  let comparison;
+  if (bundle.previousError) {
+    comparison =
+      "The earlier snapshot could not be read, so star changes are unavailable.";
+  } else if (bundle.previousDate) {
+    comparison = `Star changes compare ${formatDateKey(
+      bundle.previousDate
+    )} with ${formatDateKey(bundle.date)}.`;
+  } else {
+    comparison = "No earlier snapshot is available yet.";
+  }
+
   const head = el(
     "header",
     { class: "page-head" },
@@ -685,7 +710,9 @@ export async function render(root, { category, state, client, signal }) {
         text: `Snapshot ${formatDateKey(bundle.date)}${
           gapDays !== null
             ? ` · deltas over ${gapDays} ${gapDays === 1 ? "day" : "days"}`
-            : " · no earlier snapshot"
+            : bundle.previousError
+              ? " · earlier snapshot unavailable"
+              : " · no earlier snapshot"
         }`,
       })
     ),
@@ -699,16 +726,43 @@ export async function render(root, { category, state, client, signal }) {
     ),
     el("p", {
       class: "page-lede",
-      text: `Heat is the default order. Star changes compare ${
-        bundle.previousDate
-          ? `${formatDateKey(bundle.previousDate)} with ${formatDateKey(bundle.date)}`
-          : "the latest snapshot with an earlier one"
-      }; ${scoredCount} of ${rows.length} repositories are scored.`,
+      text: `Heat is the default order. ${comparison} ${scoredCount} of ${rows.length} repositories are scored.`,
     })
   );
 
+  const notices = [];
+  if (bundle.previousError) {
+    notices.push(
+      notice(
+        el("strong", { text: "Earlier snapshot unavailable. " }),
+        "Star changes are hidden; the latest snapshot is still shown."
+      )
+    );
+  }
+  if (heatMismatch) {
+    notices.push(
+      notice(
+        el("strong", { text: "Scores and snapshot differ. " }),
+        `Heat is from ${formatDateKey(
+          heatMismatch
+        )} while this snapshot is from ${formatDateKey(
+          bundle.date
+        )}. Unavailable scores are shown as missing.`
+      )
+    );
+  }
+  if (ageDays > 2) {
+    notices.push(
+      notice(
+        el("strong", { text: "Snapshot is stale. " }),
+        `The newest file is ${formatAgeDays(ageDays)}; the daily update may have stalled.`
+      )
+    );
+  }
+
   root.replaceChildren(
     head,
+    ...notices,
     toolbar,
     listSection,
     pagination,

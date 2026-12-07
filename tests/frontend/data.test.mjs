@@ -328,6 +328,26 @@ test("a JSON null snapshot is reported as a parse error, not missing data", asyn
   );
 });
 
+test("a failed previous snapshot is surfaced instead of looking empty", async () => {
+  const { fetchImpl } = createServer({
+    "/Pantheon/status/index.json": manifest,
+    "/Pantheon/scores/science_heat.json": heatRows,
+    "/Pantheon/status/science_20261208.json": currentRows,
+    "/Pantheon/status/science_20261207.json": () =>
+      jsonResponse({ error: "boom" }, 500),
+  });
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+
+  const bundle = await client.bundle("science");
+  assert.equal(bundle.previousDate, null);
+  assert.equal(bundle.previousRows.length, 0);
+  assert.equal(bundle.previousError.code, "http");
+});
+
 test("heat newer than the selected snapshot is withheld", async () => {
   const { fetchImpl } = createServer({
     "/Pantheon/status/index.json": manifest,

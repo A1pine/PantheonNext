@@ -424,6 +424,14 @@ export async function render(root, { category, owner, name, client, signal }) {
       )
     );
   }
+  if (bundle.previousError) {
+    notices.push(
+      notice(
+        el("strong", { text: "Earlier snapshot unavailable. " }),
+        "Changes since the previous snapshot are hidden; the current metrics and heat remain visible."
+      )
+    );
+  }
   if (heatMismatch) {
     notices.push(
       notice(
