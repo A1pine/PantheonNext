@@ -628,9 +628,11 @@ export async function render(root, { category, state, client, signal }) {
     const filteredScored = filtered.filter(
       (row) => row.heat?.total !== null && row.heat?.total !== undefined
     ).length;
+    const pageLabel =
+      page.pageCount > 1 ? ` · page ${page.page}/${page.pageCount}` : "";
     resultCount.textContent = `${filtered.length} ${
       filtered.length === 1 ? "repository" : "repositories"
-    }${current.q ? ` matching “${current.q}”` : ""} · ${filteredScored} scored`;
+    }${current.q ? ` matching “${current.q}”` : ""} · ${filteredScored} scored${pageLabel}`;
     paginationInfo.textContent = page.total
       ? `${first}–${last} of ${page.total}`
       : "0 repositories";
