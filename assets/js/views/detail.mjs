@@ -1,4 +1,4 @@
-import { buildRankingsHash } from "../router.mjs";
+import { buildRankingsHash, buildRepoHash } from "../router.mjs";
 import {
   attachDeltas,
   buildRepoSeries,
@@ -19,6 +19,7 @@ import {
   todayKey,
 } from "../format.mjs";
 import { compositionBar, trendFigure } from "../charts.mjs";
+import { voteMatches, voteStore } from "../vote.mjs";
 import {
   deltaSpan,
   detailSkeleton,
@@ -76,6 +77,87 @@ function backLink(category) {
     { class: "back-link", href: buildRankingsHash(category) },
     "← All projects"
   );
+}
+
+function pickBar(category, row) {
+  const copy = el(
+    "div",
+    { class: "pick-copy" },
+    el("p", { class: "pick-eyebrow", text: "Today's pick" }),
+    el("p", {
+      class: "pick-text",
+      text: "One private pick per local day, stored only in this browser. It does not affect heat or rankings.",
+    })
+  );
+  const actions = el("div", { class: "pick-actions" });
+  const status = el("span", { class: "pick-status", "aria-live": "polite" });
+  const bar = el("div", { class: "pick-bar" });
+
+  function draw() {
+    const vote = voteStore.getToday();
+    const isSelf = voteMatches(vote, category, row.name);
+    actions.replaceChildren();
+    status.textContent = "";
+
+    if (isSelf) {
+      actions.append(
+        el(
+          "button",
+          {
+            class: "button pick-button is-picked",
+            type: "button",
+            disabled: true,
+            "aria-pressed": "true",
+          },
+          "✓ Your pick today"
+        )
+      );
+      status.textContent = "Saved for today.";
+    } else if (vote) {
+      const [owner, ...rest] = vote.repo.split("/");
+      const name = rest.join("/") || vote.repo;
+      actions.append(
+        el(
+          "button",
+          { class: "button pick-button", type: "button", disabled: true },
+          "Already picked today"
+        ),
+        el(
+          "a",
+          {
+            class: "pick-link",
+            href: buildRepoHash(vote.category, owner, name),
+          },
+          "See today's pick →"
+        )
+      );
+    } else {
+      actions.append(
+        el(
+          "button",
+          {
+            class: "button button-primary pick-button",
+            type: "button",
+            onClick: () => {
+              const result = voteStore.vote(category, row.name);
+              if (!result.ok && result.reason === "storage-unavailable") {
+                status.textContent =
+                  "This browser blocks local storage, so the pick cannot be saved.";
+                return;
+              }
+              draw();
+            },
+          },
+          "Make today's pick"
+        )
+      );
+    }
+
+    bar.replaceChildren(copy, el("div", { class: "pick-side" }, actions, status));
+  }
+
+  draw();
+  return bar;
 }
 
 function metricCard(definition, row, previousDate) {
@@ -497,6 +579,7 @@ export async function render(root, { category, owner, name, client, signal }) {
   root.replaceChildren(
     back,
     head,
+    pickBar(category, row),
     ...notices,
     el("div", { class: "detail-grid" }, left, right)
   );

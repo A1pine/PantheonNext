@@ -21,6 +21,7 @@ import {
   todayKey,
 } from "../format.mjs";
 import { renderRankBars, sparklineSVG, trendFigure } from "../charts.mjs";
+import { voteMatches, voteStore } from "../vote.mjs";
 import {
   categoryTabs,
   el,
@@ -161,6 +162,10 @@ export async function render(root, { category, client, signal }) {
   const trend = trendFigure(trendPoints, {
     label: `Total stars · ${categoryLabel(category)}`,
   });
+  const todayVote = voteStore.getToday();
+  const pickedRow = todayVote
+    ? rows.find((row) => voteMatches(todayVote, category, row.name))
+    : null;
 
   setSnapshotChip(bundle.date);
   setDocumentTitle(`Overview · ${categoryLabel(category)}`);
@@ -391,6 +396,15 @@ export async function render(root, { category, client, signal }) {
   root.replaceChildren(
     masthead,
     kpis,
+    pickedRow
+      ? el(
+          "p",
+          { class: "pick-note" },
+          "Your pick today · ",
+          repoLink(pickedRow, category, "pick-note-link"),
+          " →"
+        )
+      : null,
     ...notices,
     el("div", { class: "overview-grid" }, heatPanel, moversPanel),
     el("div", { class: "overview-grid" }, pulsePanel, recentPanel)
