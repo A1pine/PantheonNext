@@ -75,7 +75,7 @@ Pantheon/
 ├── score.py                    # Heat calculation -> scores/
 ├── snapshot_index.py           # status/index.json manifest writer
 ├── repos/                      # Watchlists (science.json, general.json)
-├── status/                     # Daily snapshots (latest 7 days)
+├── status/                     # Daily snapshots (D-7 through D, 8 files)
 ├── scores/                     # Heat summaries and score history
 ├── birth/                      # First-seen creation timestamps
 ├── tests/                      # Python unittest + Node tests
