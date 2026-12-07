@@ -285,16 +285,18 @@ export function createDataClient({
       const candidates = [];
 
       if (manifestValue) {
+        // The manifest is authoritative: an empty category means no snapshot,
+        // not "guess newer dates".
         candidates.push(
           ...manifestValue.categories[category].dates.slice(0, 3)
         );
-      }
-      const fallbackHeatDate = heatDate(heat);
-      if (fallbackHeatDate) candidates.push(fallbackHeatDate);
-
-      // A stale heat file must not be the only date we try.
-      for (let offset = 0; offset < FALLBACK_LATEST_PROBES; offset += 1) {
-        candidates.push(shiftDateKey(today, -offset));
+      } else {
+        const fallbackHeatDate = heatDate(heat);
+        if (fallbackHeatDate) candidates.push(fallbackHeatDate);
+        for (let offset = 0; offset < FALLBACK_LATEST_PROBES; offset += 1) {
+          candidates.push(shiftDateKey(today, -offset));
+        }
+        candidates.sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
       }
 
       const tried = uniqueCandidates(candidates).slice(0, MAX_LATEST_CANDIDATES);

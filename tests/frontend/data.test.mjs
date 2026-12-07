@@ -181,7 +181,7 @@ test("missing manifest falls back to the heat date and bounded previous probes",
   );
 });
 
-test("a stale heat date falls through to a recent snapshot", async () => {
+test("a stale heat date does not take priority over a newer snapshot", async () => {
   const { calls, fetchImpl } = createServer({
     "/Pantheon/scores/science_heat.json": [
       { repo: "org/current", calculated_at: "20261201", total_heat: 1 },
@@ -198,7 +198,37 @@ test("a stale heat date falls through to a recent snapshot", async () => {
   assert.equal(bundle.date, "20261208");
   assert.equal(
     calls.includes("/Pantheon/status/science_20261201.json"),
-    true
+    false
+  );
+});
+
+test("a valid manifest with no dates does not probe guessed snapshots", async () => {
+  const emptyManifest = {
+    version: 1,
+    generated_at: "2026-12-08T16:00:00Z",
+    categories: {
+      science: { dates: [], files: {} },
+      general: { dates: [], files: {} },
+    },
+  };
+  const { calls, fetchImpl } = createServer({
+    "/Pantheon/status/index.json": emptyManifest,
+    "/Pantheon/scores/science_heat.json": heatRows,
+    "/Pantheon/status/science_20261208.json": currentRows,
+  });
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+
+  await assert.rejects(
+    client.latest("science"),
+    (error) => error.code === "missing"
+  );
+  assert.equal(
+    calls.includes("/Pantheon/status/science_20261208.json"),
+    false
   );
 });
 
