@@ -53,7 +53,14 @@ const manifest = {
 const currentRows = [{ name: "org/current", stars: 10 }];
 const previousRows = [{ name: "org/current", stars: 8 }];
 const heatRows = [
-  { repo: "org/current", heat_1d: 1, heat_3d: 1, heat_7d: 1, total_heat: 1 },
+  {
+    repo: "org/current",
+    calculated_at: "20261208",
+    heat_1d: 1,
+    heat_3d: 1,
+    heat_7d: 1,
+    total_heat: 1,
+  },
 ];
 
 test("parseManifest validates category, date and file names", () => {
@@ -174,6 +181,180 @@ test("missing manifest falls back to the heat date and bounded previous probes",
   );
 });
 
+test("a stale heat date falls through to a recent snapshot", async () => {
+  const { calls, fetchImpl } = createServer({
+    "/Pantheon/scores/science_heat.json": [
+      { repo: "org/current", calculated_at: "20261201", total_heat: 1 },
+    ],
+    "/Pantheon/status/science_20261208.json": currentRows,
+  });
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+
+  const bundle = await client.bundle("science");
+  assert.equal(bundle.date, "20261208");
+  assert.equal(
+    calls.includes("/Pantheon/status/science_20261201.json"),
+    true
+  );
+});
+
+test("scores from another date are not merged into the current snapshot", async () => {
+  const { fetchImpl } = createServer({
+    "/Pantheon/status/index.json": manifest,
+    "/Pantheon/scores/science_heat.json": [
+      { ...heatRows[0], calculated_at: "20261207" },
+    ],
+    "/Pantheon/status/science_20261208.json": currentRows,
+    "/Pantheon/status/science_20261207.json": previousRows,
+  });
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+
+  const bundle = await client.bundle("science");
+  assert.equal(bundle.heatDate, "20261207");
+  assert.deepEqual(bundle.heatRows, []);
+});
+
+test("series falls back to older snapshots when the manifest is missing", async () => {
+  const { fetchImpl } = createServer({
+    "/Pantheon/scores/science_heat.json": [
+      { repo: "org/current", calculated_at: "20261208", total_heat: 1 },
+    ],
+    "/Pantheon/status/science_20261208.json": currentRows,
+    "/Pantheon/status/science_20261207.json": previousRows,
+    "/Pantheon/status/science_20261206.json": [
+      { name: "org/current", stars: 7 },
+    ],
+  });
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+
+  const bundle = await client.bundle("science", { withSeries: true });
+  assert.deepEqual(
+    bundle.series.map((entry) => entry.date),
+    ["20261206", "20261207", "20261208"]
+  );
+});
+
+test("series probes older snapshots when the manifest only lists the latest", async () => {
+  const latestOnly = {
+    ...manifest,
+    categories: {
+      ...manifest.categories,
+      science: {
+        dates: ["20261208"],
+        files: { "20261208": "science_20261208.json" },
+      },
+    },
+  };
+  const { fetchImpl } = createServer({
+    "/Pantheon/status/index.json": latestOnly,
+    "/Pantheon/scores/science_heat.json": heatRows,
+    "/Pantheon/status/science_20261208.json": currentRows,
+    "/Pantheon/status/science_20261207.json": previousRows,
+  });
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+
+  assert.deepEqual(
+    (await client.series("science")).map((entry) => entry.date),
+    ["20261207", "20261208"]
+  );
+});
+
+test("a JSON null snapshot is reported as a parse error, not missing data", async () => {
+  const { fetchImpl } = createServer({
+    "/Pantheon/status/index.json": manifest,
+    "/Pantheon/scores/science_heat.json": heatRows,
+    "/Pantheon/status/science_20261208.json": null,
+    "/Pantheon/status/science_20261207.json": null,
+  });
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+
+  await assert.rejects(
+    client.latest("science"),
+    (error) => error.code === "parse"
+  );
+});
+
+test("heat newer than the selected snapshot is withheld", async () => {
+  const { fetchImpl } = createServer({
+    "/Pantheon/status/index.json": manifest,
+    "/Pantheon/scores/science_heat.json": heatRows,
+    "/Pantheon/status/science_20261207.json": previousRows,
+  });
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+
+  const bundle = await client.bundle("science");
+  assert.equal(bundle.date, "20261207");
+  assert.equal(bundle.heatDate, "20261208");
+  assert.deepEqual(bundle.heatRows, []);
+});
+
+test("an aborted bundle stops before loading previous snapshots", async () => {
+  let releaseManifest;
+  const calls = [];
+  const fetchImpl = (url) => {
+    const path = new URL(url).pathname;
+    calls.push(path);
+    if (path.endsWith("index.json")) {
+      return new Promise((resolve) => {
+        releaseManifest = () => resolve(jsonResponse(manifest));
+      });
+    }
+    if (path.endsWith("science_heat.json")) {
+      return Promise.resolve(jsonResponse(heatRows));
+    }
+    if (path.endsWith("science_20261208.json")) {
+      return Promise.resolve(jsonResponse(currentRows));
+    }
+    return Promise.resolve(jsonResponse(previousRows));
+  };
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+  const controller = new AbortController();
+  const waiting = client.bundle("science", {
+    signal: controller.signal,
+    withPrevious: true,
+  });
+
+  controller.abort();
+  releaseManifest();
+  await assert.rejects(
+    waiting,
+    (error) => error.name === "AbortError"
+  );
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(
+    calls.includes("/Pantheon/status/science_20261207.json"),
+    false
+  );
+});
+
 test("fully missing data probes at most three latest and three previous dates", async () => {
   const { calls, fetchImpl } = createServer({
     "/Pantheon/status/science_20261208.json": currentRows,
@@ -200,19 +381,105 @@ test("fully missing data probes at most three latest and three previous dates", 
   );
 });
 
-test("aborts propagate without being converted into fallback data", async () => {
-  const fetchImpl = async () => {
-    throw new DOMException("Aborted", "AbortError");
+test("aborting one caller leaves the shared request alive for another", async () => {
+  const pending = [];
+  const fetchImpl = () => {
+    if (pending.length < 2) {
+      return new Promise((resolve) => {
+        pending.push(() => resolve(jsonResponse(null, 404)));
+      });
+    }
+    return Promise.resolve(jsonResponse(null, 404));
   };
   const client = createDataClient({
     baseUrl: ROOT,
     fetchImpl,
     now: fixedNow,
   });
-  const controller = new AbortController();
+  const first = new AbortController();
+  const second = new AbortController();
+  const waitingFirst = client.latest("science", { signal: first.signal });
+  const waitingSecond = client.latest("science", { signal: second.signal });
 
-  await assert.rejects(
-    client.latest("science", { signal: controller.signal }),
+  first.abort();
+  const rejection = assert.rejects(
+    waitingFirst,
     (error) => error.name === "AbortError"
   );
+  for (const release of pending) release();
+  await rejection;
+  await assert.rejects(
+    waitingSecond,
+    (error) => error.code === "missing"
+  );
+});
+
+test("abort during a previous probe stops further historical requests", async () => {
+  const latestOnly = {
+    ...manifest,
+    categories: {
+      ...manifest.categories,
+      science: {
+        dates: ["20261208"],
+        files: { "20261208": "science_20261208.json" },
+      },
+    },
+  };
+  const calls = [];
+  const controller = new AbortController();
+  const fetchImpl = (url) => {
+    const path = new URL(url).pathname;
+    calls.push(path);
+    if (path.endsWith("index.json")) {
+      return Promise.resolve(jsonResponse(latestOnly));
+    }
+    if (path.endsWith("science_heat.json")) {
+      return Promise.resolve(jsonResponse(heatRows));
+    }
+    if (path.endsWith("science_20261208.json")) {
+      return Promise.resolve(jsonResponse(currentRows));
+    }
+    if (path.endsWith("science_20261207.json")) {
+      controller.abort();
+      return Promise.resolve(jsonResponse(null, 404));
+    }
+    return Promise.resolve(jsonResponse(null, 404));
+  };
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+
+  await assert.rejects(
+    client.series("science", { signal: controller.signal }),
+    (error) => error.name === "AbortError"
+  );
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(
+    calls.includes("/Pantheon/status/science_20261206.json"),
+    false
+  );
+  assert.equal(
+    calls.includes("/Pantheon/status/science_20261205.json"),
+    false
+  );
+});
+
+test("an already-aborted caller does not start requests", async () => {
+  let requests = 0;
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl: async () => {
+      requests += 1;
+      return jsonResponse(null, 404);
+    },
+    now: fixedNow,
+  });
+
+  await assert.rejects(
+    client.latest("science", { signal: AbortSignal.abort() }),
+    (error) => error.name === "AbortError"
+  );
+  assert.equal(requests, 0);
 });
