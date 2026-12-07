@@ -82,8 +82,33 @@ test("parseManifest validates category, date and file names", () => {
 
   assert.deepEqual(parsed.categories.science.dates, ["20261208", "20261206"]);
   assert.equal(parsed.categories.science.files["20261207"], undefined);
+  assert.equal(parsed.categories.science.valid, true);
+  assert.equal(parsed.categories.general.valid, true);
   assert.equal(parseManifest({ version: 2 }), null);
   assert.equal(parseManifest(null), null);
+});
+
+test("a malformed category does not suppress the snapshot fallback", async () => {
+  const broken = {
+    version: 1,
+    categories: {
+      science: { dates: "not-a-list", files: {} },
+      general: { dates: [], files: {} },
+    },
+  };
+  const { fetchImpl } = createServer({
+    "/Pantheon/status/index.json": broken,
+    "/Pantheon/scores/science_heat.json": heatRows,
+    "/Pantheon/status/science_20261208.json": currentRows,
+  });
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+
+  const bundle = await client.bundle("science");
+  assert.equal(bundle.date, "20261208");
 });
 
 test("bundle follows the manifest first and caches requests", async () => {
@@ -326,6 +351,23 @@ test("a JSON null snapshot is reported as a parse error, not missing data", asyn
     client.latest("science"),
     (error) => error.code === "parse"
   );
+});
+
+test("a manifest-listed previous snapshot that 404s is surfaced", async () => {
+  const { fetchImpl } = createServer({
+    "/Pantheon/status/index.json": manifest,
+    "/Pantheon/scores/science_heat.json": heatRows,
+    "/Pantheon/status/science_20261208.json": currentRows,
+  });
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+
+  const bundle = await client.bundle("science");
+  assert.equal(bundle.previousDate, null);
+  assert.equal(bundle.previousError.code, "missing");
 });
 
 test("a failed previous snapshot is surfaced instead of looking empty", async () => {

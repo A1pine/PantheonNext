@@ -92,15 +92,24 @@ export function parseManifest(value) {
   const categories = {};
   for (const category of CATEGORIES) {
     const raw = value.categories[category];
-    const rawDates = Array.isArray(raw?.dates) ? raw.dates : [];
-    const rawFiles =
-      raw?.files && typeof raw.files === "object" ? raw.files : {};
+    const isWellFormed =
+      raw &&
+      typeof raw === "object" &&
+      Array.isArray(raw.dates) &&
+      raw.files &&
+      typeof raw.files === "object";
+
+    if (!isWellFormed) {
+      categories[category] = { valid: false, dates: [], files: {} };
+      continue;
+    }
+
     const dates = [];
     const files = {};
 
-    for (const date of rawDates) {
+    for (const date of raw.dates) {
       if (typeof date !== "string" || parseDateKey(date) === null) continue;
-      const file = rawFiles[date];
+      const file = raw.files[date];
       if (typeof file !== "string") continue;
       const match = SNAPSHOT_FILE.exec(file);
       if (match === null || match[1] !== category || match[2] !== date) continue;
@@ -109,7 +118,7 @@ export function parseManifest(value) {
     }
 
     dates.sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
-    categories[category] = { dates, files };
+    categories[category] = { valid: true, dates, files };
   }
 
   return {
@@ -284,12 +293,11 @@ export function createDataClient({
       const today = todayKey(now());
       const candidates = [];
 
-      if (manifestValue) {
-        // The manifest is authoritative: an empty category means no snapshot,
-        // not "guess newer dates".
-        candidates.push(
-          ...manifestValue.categories[category].dates.slice(0, 3)
-        );
+      const manifestCategory = manifestValue?.categories[category];
+      if (manifestCategory?.valid) {
+        // The manifest is authoritative: an explicitly empty category means
+        // no snapshot, not "guess newer dates".
+        candidates.push(...manifestCategory.dates.slice(0, 3));
       } else {
         const fallbackHeatDate = heatDate(heat);
         if (fallbackHeatDate) candidates.push(fallbackHeatDate);
@@ -335,12 +343,15 @@ export function createDataClient({
   async function previousInternal(category, beforeDate, signal) {
     const manifestValue = await manifest();
     if (signal?.aborted) throw abortError();
+    const manifestCategory = manifestValue?.categories[category];
     let candidates = [];
+    let fromManifest = false;
 
-    if (manifestValue) {
-      candidates = manifestValue.categories[category].dates
+    if (manifestCategory?.valid) {
+      candidates = manifestCategory.dates
         .filter((date) => date < beforeDate)
         .slice(0, 3);
+      fromManifest = candidates.length > 0;
     } else {
       for (
         let offset = 1;
@@ -352,22 +363,34 @@ export function createDataClient({
     }
 
     let lastError = null;
+    let manifestMiss = false;
     for (const date of uniqueCandidates(candidates)) {
       if (signal?.aborted) throw abortError();
       const result = await loadSnapshot(category, date);
       if (result.rows) return { date, rows: result.rows, error: null };
       if (result.error) lastError = result.error;
+      else if (fromManifest) manifestMiss = true;
     }
-    return lastError
-      ? { date: null, rows: [], error: lastError }
-      : null;
+
+    if (lastError) return { date: null, rows: [], error: lastError };
+    if (manifestMiss) {
+      return {
+        date: null,
+        rows: [],
+        error: new DataError(
+          "The manifest lists an earlier snapshot that is missing.",
+          { code: "missing" }
+        ),
+      };
+    }
+    return null;
   }
 
   async function seriesInternal(category, { limit = 8 } = {}, signal) {
     const current = await latestInternal(category);
     if (signal?.aborted) throw abortError();
     const manifestValue = await manifest();
-    const manifestDates = manifestValue
+    const manifestDates = manifestValue?.categories[category].valid
       ? manifestValue.categories[category].dates.filter(
           (date) => date < current.date
         )
