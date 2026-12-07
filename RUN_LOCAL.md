@@ -10,6 +10,7 @@ Pantheon 现在是「静态看板 + 每日数据快照」的结构，没有前�
 | `fetch_stats.py` | 调用 GitHub GraphQL 抓取仓库指标，写入 `status/` |
 | `score.py` | 基于快照计算热度，写入 `scores/` |
 | `snapshot_index.py` | 生成 `status/index.json`，让前端发现可用快照 |
+| `data_retention.py` | 计算保留截止日，确保 D-7 快照仍在 |
 | `status/`、`scores/`、`birth/` | 每日快照、热度结果、创建时间缓存 |
 | `tests/` | Python 与 Node 单元测试 |
 
