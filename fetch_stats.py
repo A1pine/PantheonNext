@@ -433,6 +433,39 @@ def process_target_config(config_file_name: str):
     print(f"{config_file_name} processing finished!\n")
 
 
+def validate_token() -> bool:
+    """Fail fast on missing/invalid credentials before scanning every repo.
+
+    Issues a single cheap GraphQL query that costs no rate-limit points.
+    """
+    try:
+        response = requests.post(
+            URL,
+            headers=HEADERS,
+            json={"query": "query { rateLimit { limit remaining } }"},
+            timeout=20,
+        )
+    except requests.exceptions.RequestException as e:
+        print(f"ERROR: Cannot reach GitHub API: {e}")
+        return False
+
+    if response.status_code == 401:
+        print("ERROR: PANTHEON_TOKEN is invalid or expired (HTTP 401 Unauthorized).")
+        return False
+    if not response.ok:
+        print(f"ERROR: GitHub API returned HTTP {response.status_code}: {response.text[:200]}")
+        return False
+
+    body = response.json()
+    if body.get("errors"):
+        print(f"ERROR: GitHub API rejected the query: {body['errors'][0].get('message', 'unknown')}")
+        return False
+
+    remaining = body.get("data", {}).get("rateLimit", {}).get("remaining")
+    print(f"[Auth] Token OK. GraphQL rate limit remaining: {remaining}")
+    return True
+
+
 if __name__ == "__main__":
     if not REPOS_DIR.is_dir():
         print(
@@ -442,6 +475,9 @@ if __name__ == "__main__":
 
     if not TOKEN:
         print("ERROR: Environment variable PANTHEON_TOKEN is not set!")
+        exit(1)
+
+    if not validate_token():
         exit(1)
 
     clean_old_files()
