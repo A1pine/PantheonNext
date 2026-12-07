@@ -52,7 +52,11 @@ Open [https://cadslab.github.io/Pantheon/](https://cadslab.github.io/Pantheon/) 
 ./run_local.sh --refresh  # fetch fresh GitHub data first (needs PANTHEON_TOKEN)
 ```
 
-See [RUN_LOCAL.md](./RUN_LOCAL.md) for token setup, data refresh and test commands.
+See [RUN_LOCAL.md](./RUN_LOCAL.md) for token setup, data refresh and test commands. `fetch_stats.py` validates `PANTHEON_TOKEN` with a cheap rate-limit query before scanning; an invalid or expired token exits non-zero without writing a partial snapshot.
+
+### Snapshot history
+
+The current retention window starts with the 2026-12-08 snapshot. Pantheon keeps eight files (D-7 through D), so the 1-, 3- and 7-day heat windows and the trend line fill in after eight consecutive daily runs. Until then the interface labels the state as a first snapshot/baseline instead of inventing history.
 
 ## Project Structure
 
@@ -112,7 +116,6 @@ node --test tests/frontend/*.test.mjs
 
 - **Project Maintainer**: CADS Lab
 - **Issue Tracking**: Report bugs or propose feature requests via [GitHub Issues](https://github.com/cadslab/Pantheon/issues)
-- **Discussion**: Join our community discussion (TBD) for technical exchange and usage Q&A
 
 ## Acknowledgements
 
