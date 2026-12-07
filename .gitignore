@@ -1,0 +1,13 @@
+# Local artifacts
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Runtime server logs
+*.log
+
+# Local visual-review screenshots and transient test output
+shots/
+coverage/
+.index-*.tmp
