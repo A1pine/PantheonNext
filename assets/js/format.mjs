@@ -129,6 +129,17 @@ export function daysBetweenKeys(earlier, later) {
   return Math.round((end.getTime() - start.getTime()) / DAY_MS);
 }
 
+export function shiftDateKey(key, offset) {
+  const date = parseDateKey(key);
+  const amount = Number(offset);
+  if (date === null || !Number.isFinite(amount)) return null;
+  date.setUTCDate(date.getUTCDate() + Math.trunc(amount));
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return `${year}${month}${day}`;
+}
+
 export function formatAgeDays(days) {
   const number = toNumber(days);
   if (number === null) return "—";
