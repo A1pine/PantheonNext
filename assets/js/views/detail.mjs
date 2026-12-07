@@ -522,7 +522,10 @@ export async function render(root, { category, owner, name, client, signal }) {
     ),
     el("p", {
       class: "panel-foot",
-      text: "Period scores use recorded 1-, 3- and 7-day increments where a matching snapshot exists; otherwise they use 50% of the age-adjusted base score.",
+      text:
+        row.heat?.total === null || row.heat?.total === undefined
+          ? "No heat score exists for this snapshot, so period values and the fallback are unavailable."
+          : "Period scores use recorded 1-, 3- and 7-day increments where a matching snapshot exists; otherwise they use 50% of the age-adjusted base score.",
     })
   );
 
