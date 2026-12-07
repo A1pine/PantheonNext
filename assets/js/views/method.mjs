@@ -1,0 +1,168 @@
+import { el, methodSkeleton } from "../ui.mjs";
+
+export function skeleton() {
+  return methodSkeleton();
+}
+
+function section(title, ...content) {
+  return [el("h2", { text: title }), ...content];
+}
+
+export function render(root) {
+  root.replaceChildren(
+    el(
+      "article",
+      { class: "method" },
+      el("p", { class: "eyebrow", text: "Method" }),
+      el("h1", { class: "display" }, "How the heat index works."),
+      el("p", {
+        class: "lede",
+        text: "Pantheon watches a curated list of open-source research projects, captures a daily GitHub snapshot, and turns recent movement into a comparative heat score. It is a reading aid, not a verdict on research quality.",
+      }),
+      el(
+        "div",
+        { class: "prose" },
+        ...section(
+          "What is measured",
+          el("p", {
+            text: "Each category has its own watchlist. The Science list focuses on automated research and scientific agents; the General list tracks adjacent tooling and agent infrastructure. Every daily run records stars, forks, watchers, issues, pull requests, contributors and commits for each repository.",
+          }),
+          el("p", {
+            text: "Rankings are normalized within a category. A score of 48.9 means 48.9 on that category's scale for that day; it cannot be compared directly with the other category or with a different day's ranking.",
+          })
+        ),
+        ...section(
+          "The base score",
+          el("p", {
+            text: "The base score combines three views of a project. Time activity rewards recent events; developer activity rewards issue and pull-request throughput; community activity rewards breadth of attention.",
+          }),
+          el(
+            "div",
+            { class: "formula" },
+            "base = 0.40 × time + 0.30 × developer + 0.30 × community",
+            el("br"),
+            "time = average of six recency scores (commit, open/closed issue, open/closed PR, fork)",
+            el("br"),
+            "developer = 60 × PR close rate + 40 × issue close rate",
+            el("br"),
+            "community = 0.35 × stars + 0.25 × forks + 0.20 × watchers",
+            el("br"),
+            "          + 0.10 × min(open issues, 2000) + 0.10 × min(open PRs, 2000)",
+            el("br"),
+            "final base = base × age factor"
+          ),
+          el("p", {
+            text: "Recency scores fall from 100 to 0 over roughly 30 days. Community activity is capped at 100, so very large repositories can saturate that component; the detail page shows the raw component values rather than hiding the cap.",
+          })
+        ),
+        ...section(
+          "Age factor",
+          el("p", {
+            text: "Older repositories receive a multiplier so that a long-established project does not outrank a new project on accumulated size alone.",
+          }),
+          el(
+            "table",
+            { class: "method-table" },
+            el(
+              "thead",
+              {},
+              el(
+                "tr",
+                {},
+                el("th", { text: "Repository age" }),
+                el("th", { text: "Factor" })
+              )
+            ),
+            el(
+              "tbody",
+              {},
+              el("tr", {}, el("td", { text: "Up to 1 year" }), el("td", { text: "1.00" })),
+              el("tr", {}, el("td", { text: "1 to 2 years" }), el("td", { text: "1.00 → 0.30 (linear)" })),
+              el("tr", {}, el("td", { text: "2 years or more" }), el("td", { text: "0.30" }))
+            )
+          )
+        ),
+        ...section(
+          "Momentum and total heat",
+          el("p", {
+            text: "Score.py compares the current snapshot with the exact 1-, 3- and 7-day snapshots. Each movement metric (stars, forks, commits, closed PRs, closed issues) is normalized across the category, then averaged. Negative movement is clamped to zero for scoring, so heat measures positive activity only.",
+          }),
+          el(
+            "div",
+            { class: "formula" },
+            "window = average of normalized increments for the window",
+            el("br"),
+            "heat = 0.40 × 1-day + 0.30 × 3-day + 0.30 × 7-day"
+          ),
+          el("p", {
+            text: "When a window has no matching earlier snapshot, or a metric is missing, that value falls back to 50% of the age-adjusted base score. This is why a fresh deployment can show equal 1-, 3- and 7-day scores. The detail page marks that fallback explicitly.",
+          }),
+          el(
+            "p",
+            { class: "notice" },
+            el("strong", { text: "Two different deltas. " }),
+            "The heat calculation clamps negative movement to zero. The “Δ stars” column in Rankings is a raw snapshot-to-snapshot difference and can be negative."
+          )
+        ),
+        ...section(
+          "Snapshots, gaps and freshness",
+          el("p", {
+            text: "The GitHub Action runs daily around 16:00 UTC and keeps the seven most recent snapshot files. If a run fails, or a repository is missing from an older file, the exact 1-, 3- or 7-day comparison may be unavailable; Pantheon shows the gap instead of interpolating.",
+          }),
+          el("p", {
+            text: "The interface always names the snapshot date it is showing. A snapshot older than two days is marked as stale. Scores are only merged when their calculated_at date matches the snapshot date; otherwise the repository is shown as unscored and the mismatch is explained.",
+          })
+        ),
+        ...section(
+          "Your daily pick",
+          el("p", {
+            text: "The daily pick is a personal bookmark stored in this browser's localStorage. It resets at local midnight, allows one repository per day, and never changes heat, rankings or any server-side data. Clearing site data clears the pick.",
+          })
+        ),
+        ...section(
+          "Reading the numbers",
+          el("ul", {},
+            el("li", { text: "Heat rewards movement, not importance. A small, fast-growing project can outrank a large, quiet one." }),
+            el("li", { text: "Community activity saturates at 100; compare the component values on the detail page rather than reading total heat alone." }),
+            el("li", { text: "A high star count is not a high heat score by itself. Stars enter both the base score and the increment windows." }),
+            el("li", { text: "Unscored repositories remain searchable and sortable; they are not silently removed from the list." })
+          )
+        ),
+        ...section(
+          "Source and corrections",
+          el("p", {
+            text: "The scoring logic lives in score.py; the watchlists live in repos/science.json and repos/general.json. Both are open source.",
+          }),
+          el(
+            "p",
+            {},
+            el(
+              "a",
+              {
+                class: "method-link",
+                href: "https://github.com/cadslab/Pantheon",
+                target: "_blank",
+                rel: "noopener noreferrer",
+              },
+              "View the source ↗"
+            )
+          ),
+          el(
+            "p",
+            {},
+            el(
+              "a",
+              {
+                class: "method-link",
+                href: "https://github.com/cadslab/Pantheon/issues",
+                target: "_blank",
+                rel: "noopener noreferrer",
+              },
+              "Suggest a repository or correction ↗"
+            )
+          )
+        )
+      )
+    )
+  );
+}
