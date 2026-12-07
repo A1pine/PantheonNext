@@ -220,16 +220,19 @@ function cardItem(row, { category, selected, onToggle, previousDate, previousErr
 }
 
 function compareSummary(a, b) {
+  const heatDelta = (value) => Number(value.toFixed(2)).toString();
   const comparisons = [
-    ["heat", a.heat?.total, b.heat?.total, formatScore],
+    ["heat", a.heat?.total, b.heat?.total, heatDelta],
     ["stars", a.metrics.stars, b.metrics.stars, formatCompact],
     ["forks", a.metrics.forks, b.metrics.forks, formatCompact],
     ["mentionable users", a.metrics.contributors, b.metrics.contributors, formatCompact],
     ["star change", a.delta?.stars, b.delta?.stars, formatCompact],
   ];
   const groups = new Map();
+  let comparable = 0;
   for (const [label, aValue, bValue, formatter] of comparisons) {
     if (!Number.isFinite(aValue) || !Number.isFinite(bValue)) continue;
+    comparable += 1;
     if (aValue === bValue) continue;
     const winner = aValue > bValue ? a : b;
     const leads = groups.get(winner.name) || [];
@@ -239,13 +242,15 @@ function compareSummary(a, b) {
   const parts = [...groups.entries()].map(
     ([name, leads]) => `${name} leads ${leads.join(", ")}`
   );
-  return el(
-    "p",
-    { class: "compare-summary" },
-    parts.length
-      ? `${parts.join(". ")}.`
-      : "The two projects are tied on the headline metrics."
-  );
+  let summary;
+  if (comparable === 0) {
+    summary = "No shared numeric metrics are available to compare.";
+  } else if (parts.length === 0) {
+    summary = "The two projects are tied on the available headline metrics.";
+  } else {
+    summary = `${parts.join(". ")}.`;
+  }
+  return el("p", { class: "compare-summary" }, summary);
 }
 
 function compareDialog(selected, category, context) {
@@ -318,14 +323,14 @@ function compareDialog(selected, category, context) {
   let baselineNote;
   if (context.previousError) {
     baselineNote =
-      "The earlier snapshot could not be read, so star changes and period comparisons are unavailable.";
+      "The earlier snapshot could not be read, so star changes are unavailable. Period heat values are shown as stored by the scoring run.";
   } else if (!context.previousDate) {
     baselineNote =
-      "First snapshot: there is no earlier baseline for star changes or period comparisons. Equal 1-, 3- and 7-day heat values use the documented 50% fallback.";
+      "There is no earlier snapshot for star changes. Period heat values are shown as stored; equal 1-, 3- and 7-day values can reflect a missing baseline.";
   } else {
     baselineNote = `Star changes compare ${formatDateKey(
       context.previousDate
-    )} with ${formatDateKey(context.date)}.`;
+    )} with ${formatDateKey(context.date)}. Period heat values are shown as stored by the scoring run.`;
   }
   if (context.heatDate && context.heatDate !== context.date) {
     baselineNote += ` Heat is from ${formatDateKey(
