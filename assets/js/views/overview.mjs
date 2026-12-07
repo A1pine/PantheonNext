@@ -386,14 +386,26 @@ export async function render(root, { category, client, signal }) {
     { class: "panel", "aria-label": "Stars tracked over time" },
     sectionHead(
       "Stars tracked",
-      trend ? `${trendPoints.length} snapshots sampled` : "First snapshot"
+      trend
+        ? `${trendPoints.length} snapshots sampled`
+        : bundle.previousError
+          ? "History unavailable"
+          : "First snapshot"
     ),
     trend ||
-      emptyBlock({
-        label: "Building history",
-        title: "The trend starts with the next snapshot",
-        body: "Totals follow the repositories present in each sampled snapshot, so roster changes can move the line.",
-      }),
+      emptyBlock(
+        bundle.previousError
+          ? {
+              label: "History unavailable",
+              title: "The earlier snapshot could not be read",
+              body: "No line is drawn from a single point. The chart returns when earlier snapshots are readable again.",
+            }
+          : {
+              label: "Building history",
+              title: "The trend starts with the next snapshot",
+              body: "Totals follow the repositories present in each sampled snapshot, so roster changes can move the line.",
+            }
+      ),
     trend
       ? el(
           "p",

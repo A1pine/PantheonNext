@@ -289,9 +289,17 @@ function compositionSection(row) {
   );
 }
 
-function incrementsSection(row) {
+function incrementsSection(row, previousError) {
   const increments = row.history?.increment_data;
   const windows = ["inc_1d", "inc_3d", "inc_7d"];
+
+  if (previousError) {
+    return emptyBlock({
+      label: "History unavailable",
+      title: "The earlier snapshot could not be read",
+      body: "Recorded increments are hidden until the earlier snapshot is readable again.",
+    });
+  }
 
   if (!increments) {
     return emptyBlock({
@@ -548,7 +556,9 @@ export async function render(root, { category, owner, name, client, signal }) {
         "Observed metrics",
         bundle.previousDate
           ? `Changes since ${formatDateKey(bundle.previousDate)}`
-          : "No earlier snapshot"
+          : bundle.previousError
+            ? "History unavailable"
+            : "No earlier snapshot"
       ),
       metrics
     ),
@@ -557,14 +567,26 @@ export async function render(root, { category, owner, name, client, signal }) {
       { class: "detail-section" },
       sectionHead(
         "Stars over time",
-        trend ? `${trendPoints.length} snapshots` : "First snapshot"
+        trend
+          ? `${trendPoints.length} snapshots`
+          : bundle.previousError
+            ? "History unavailable"
+            : "First snapshot"
       ),
       trend ||
-        emptyBlock({
-          label: "Building history",
-          title: "The trend starts with the next snapshot",
-          body: "Each daily file adds one point to this repository's star history.",
-        })
+        emptyBlock(
+          bundle.previousError
+            ? {
+                label: "History unavailable",
+                title: "The earlier snapshot could not be read",
+                body: "No line is drawn from one point. The chart returns when earlier snapshots are readable again.",
+              }
+            : {
+                label: "Building history",
+                title: "The trend starts with the next snapshot",
+                body: "Each daily file adds one point to this repository's star history.",
+              }
+        )
     )
   );
 
@@ -586,7 +608,7 @@ export async function render(root, { category, owner, name, client, signal }) {
       "section",
       { class: "detail-section" },
       sectionHead("Recorded increments", "From the current score calculation"),
-      incrementsSection(row)
+      incrementsSection(row, bundle.previousError)
     ),
     el(
       "section",
