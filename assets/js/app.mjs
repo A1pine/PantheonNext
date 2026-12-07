@@ -12,6 +12,7 @@ import * as overviewView from "./views/overview.mjs";
 import * as rankingsView from "./views/rankings.mjs";
 import * as detailView from "./views/detail.mjs";
 import * as methodView from "./views/method.mjs";
+import { todayKey } from "./format.mjs";
 import {
   VOTE_CHANGE_EVENT,
   VOTE_STORAGE_KEY,
@@ -27,24 +28,20 @@ const client = createDataClient();
 let renderToken = 0;
 let routeController = null;
 let lastRouteKey = null;
-let lastVoteDate = voteStore.getToday()?.date || "";
-
-function voteDate() {
-  return voteStore.getToday()?.date || "";
-}
+let lastLocalDate = todayKey();
 
 function scheduleVoteRollover() {
   const now = new Date();
   const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
   const delay = Math.max(1000, next.getTime() - now.getTime());
   window.setTimeout(() => {
-    const next = voteDate();
-    const changed = next !== lastVoteDate;
-    lastVoteDate = next;
+    const nextDate = todayKey();
+    const changed = nextDate !== lastLocalDate;
+    lastLocalDate = nextDate;
     document.dispatchEvent(new CustomEvent(VOTE_CHANGE_EVENT));
     if (changed) {
-      // Refresh date-dependent labels (snapshot age, stale notices) without
-      // waiting for the next manual reload.
+      // The local calendar day changed. Refresh date-dependent labels
+      // (snapshot age, stale notices) even when the user never voted.
       client.refresh();
       render();
     }
@@ -54,9 +51,9 @@ function scheduleVoteRollover() {
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
-  const next = voteDate();
-  if (next === lastVoteDate) return;
-  lastVoteDate = next;
+  const nextDate = todayKey();
+  if (nextDate === lastLocalDate) return;
+  lastLocalDate = nextDate;
   document.dispatchEvent(new CustomEvent(VOTE_CHANGE_EVENT));
   client.refresh();
   render();
@@ -64,7 +61,6 @@ document.addEventListener("visibilitychange", () => {
 
 window.addEventListener("storage", (event) => {
   if (event.key !== null && event.key !== VOTE_STORAGE_KEY) return;
-  lastVoteDate = voteDate();
   document.dispatchEvent(new CustomEvent(VOTE_CHANGE_EVENT));
 });
 
@@ -162,7 +158,7 @@ function showError(error) {
 async function render() {
   const route = parseHash(window.location.hash);
   const category = route.category || "science";
-  lastVoteDate = voteDate();
+  lastLocalDate = todayKey();
   const routeKey = `${route.view}|${category}|${route.owner || ""}|${
     route.name || ""
   }`;
