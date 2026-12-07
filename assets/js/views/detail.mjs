@@ -19,7 +19,7 @@ import {
   todayKey,
 } from "../format.mjs";
 import { compositionBar, trendFigure } from "../charts.mjs";
-import { voteMatches, voteStore } from "../vote.mjs";
+import { VOTE_CHANGE_EVENT, voteMatches, voteStore } from "../vote.mjs";
 import {
   deltaSpan,
   detailSkeleton,
@@ -79,7 +79,7 @@ function backLink(category) {
   );
 }
 
-function pickBar(category, row) {
+function pickBar(category, row, signal) {
   const copy = el(
     "div",
     { class: "pick-copy" },
@@ -155,6 +155,14 @@ function pickBar(category, row) {
 
     bar.replaceChildren(copy, el("div", { class: "pick-side" }, actions, status));
   }
+
+  const onVoteChange = () => draw();
+  document.addEventListener(VOTE_CHANGE_EVENT, onVoteChange);
+  signal?.addEventListener(
+    "abort",
+    () => document.removeEventListener(VOTE_CHANGE_EVENT, onVoteChange),
+    { once: true }
+  );
 
   draw();
   return bar;
@@ -579,7 +587,7 @@ export async function render(root, { category, owner, name, client, signal }) {
   root.replaceChildren(
     back,
     head,
-    pickBar(category, row),
+    pickBar(category, row, signal),
     ...notices,
     el("div", { class: "detail-grid" }, left, right)
   );

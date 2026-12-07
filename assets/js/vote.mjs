@@ -6,6 +6,7 @@
 import { todayKey } from "./format.mjs";
 
 export const VOTE_STORAGE_KEY = ["pantheon", "pick", "v1"].join(".");
+export const VOTE_CHANGE_EVENT = "pantheon-vote-change";
 const CATEGORIES = new Set(["science", "general"]);
 
 function normalizeRepo(repo) {
