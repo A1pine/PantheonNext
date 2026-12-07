@@ -173,7 +173,7 @@ main:focus {
 .wordmark-sub {
   margin-top: 3px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
@@ -215,7 +215,7 @@ main:focus {
 .snapshot-chip {
   margin-right: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--muted);
   white-space: nowrap;
@@ -271,7 +271,7 @@ main:focus {
 .eyebrow {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
@@ -371,7 +371,7 @@ main:focus {
 
 .snapshot-line {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--muted);
   white-space: nowrap;
@@ -424,7 +424,7 @@ main:focus {
 .signal-label {
   margin: 0 0 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -486,7 +486,7 @@ main:focus {
 .kpi-label {
   margin: 6px 0 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -518,7 +518,7 @@ main:focus {
 .section-meta {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.03em;
   color: var(--muted);
   text-align: right;
@@ -582,7 +582,7 @@ main:focus {
 
 .rank-number {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   text-align: right;
 }
@@ -671,7 +671,7 @@ main:focus {
 .mover-meta {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -691,7 +691,7 @@ main:focus {
 .empty-label {
   margin: 0 0 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-strong);
@@ -747,7 +747,7 @@ main:focus {
   gap: 16px;
   margin-bottom: 12px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -802,7 +802,7 @@ main:focus {
   gap: 12px;
   margin-top: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -821,7 +821,7 @@ main:focus {
   margin-top: 8px;
   border-collapse: collapse;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .trend-data th,
@@ -868,7 +868,7 @@ main:focus {
 .recent-date {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -1007,7 +1007,7 @@ main:focus {
 .result-count {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1036,7 +1036,7 @@ main:focus {
   padding: 10px 8px;
   border-bottom: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1075,7 +1075,7 @@ main:focus {
 
 .sort-indicator {
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .rank-table td {
@@ -1099,7 +1099,7 @@ main:focus {
 .rank-table .rank-cell {
   width: 76px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -1195,7 +1195,7 @@ main:focus {
 
 .compare-caption {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   cursor: pointer;
 }
@@ -1220,7 +1220,7 @@ main:focus {
 
 .pagination-info {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -1293,7 +1293,7 @@ main:focus {
 
 .rank-card-rank {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -1321,7 +1321,7 @@ main:focus {
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -1344,7 +1344,7 @@ main:focus {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -1362,10 +1362,33 @@ dialog {
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.5);
 }
 
 dialog::backdrop {
-  background: rgba(15, 18, 22, 0.55);
+  background: rgba(8, 10, 13, 0.78);
+  backdrop-filter: blur(2px);
+}
+
+body:has(dialog[open]) .compare-tray {
+  visibility: hidden;
+}
+
+.dialog-note {
+  margin: 0 0 20px;
+  padding: 10px 0 10px 14px;
+  border-left: 2px solid var(--accent);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.compare-summary {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--ink);
 }
 
 .dialog-head {
@@ -1408,7 +1431,14 @@ dialog::backdrop {
 }
 
 .compare-project .language-cell {
+  margin-bottom: 10px;
+}
+
+.compare-project .button {
+  min-height: 34px;
   margin-bottom: 18px;
+  padding: 0 11px;
+  font-size: 12px;
 }
 
 .compare-metrics {
@@ -1444,7 +1474,7 @@ dialog::backdrop {
   gap: 6px;
   margin-top: 36px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.03em;
   color: var(--muted);
 }
@@ -1492,9 +1522,17 @@ dialog::backdrop {
   border-bottom: 1px solid var(--line-strong);
 }
 
-.detail-meta a:hover {
-  color: var(--ink);
-  border-bottom-color: var(--accent);
+.detail-meta a.github-action {
+  padding: 4px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font-size: 12px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.detail-meta a.github-action:hover {
+  background: var(--surface-2);
+  border-color: var(--ink-soft);
 }
 
 .pick-bar {
@@ -1514,7 +1552,7 @@ dialog::backdrop {
 .pick-eyebrow {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent-strong);
@@ -1562,7 +1600,7 @@ dialog::backdrop {
 
 .pick-status {
   min-height: 1em;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   text-align: right;
 }
@@ -1585,7 +1623,7 @@ dialog::backdrop {
 .pick-mark {
   margin-left: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--accent-strong);
@@ -1626,7 +1664,7 @@ dialog::backdrop {
 .heat-score-label {
   padding-bottom: 4px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -1646,7 +1684,7 @@ dialog::backdrop {
 .period-label {
   margin-top: 2px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1673,7 +1711,7 @@ dialog::backdrop {
 
 .composition-value {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   text-align: right;
   white-space: nowrap;
@@ -1716,7 +1754,7 @@ dialog::backdrop {
 .metric-label {
   margin-top: 3px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1725,7 +1763,7 @@ dialog::backdrop {
 .metric-delta {
   margin-top: 3px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .activity-list {
@@ -1750,7 +1788,7 @@ dialog::backdrop {
 
 .activity-time {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   text-align: right;
 }
@@ -1768,7 +1806,7 @@ dialog::backdrop {
   border-bottom: 1px solid var(--line);
   text-align: right;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .increment-table th:first-child,
@@ -1788,8 +1826,12 @@ dialog::backdrop {
 /* Method */
 
 .method {
-  max-width: 800px;
+  max-width: none;
   padding-top: 54px;
+}
+
+.method-head {
+  max-width: 900px;
 }
 
 .method h1 {
@@ -1804,8 +1846,73 @@ dialog::backdrop {
   line-height: 1.7;
 }
 
+.method-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) minmax(220px, 280px);
+  justify-content: space-between;
+  gap: 80px;
+  align-items: start;
+}
+
+.method-main {
+  min-width: 0;
+}
+
+.method-aside {
+  position: sticky;
+  top: calc(var(--header-height) + 32px);
+  align-self: start;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.method-aside .eyebrow {
+  margin-bottom: 8px;
+}
+
+.method-facts {
+  margin: 0;
+}
+
+.method-facts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.method-facts dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.method-facts dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: right;
+}
+
+.method-aside-links {
+  margin: 22px 0 0;
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+.method-aside-links a {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.method-aside-links a:hover {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
 .prose {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.78;
 }
 
@@ -1881,7 +1988,7 @@ dialog::backdrop {
 
 .method-table th {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1890,7 +1997,7 @@ dialog::backdrop {
 
 .method-table td:last-child {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -1965,7 +2072,7 @@ dialog::backdrop {
   align-items: baseline;
   justify-content: space-between;
   gap: 24px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -1978,7 +2085,7 @@ dialog::backdrop {
   flex-wrap: wrap;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .footer-links a:hover {
@@ -1997,9 +2104,16 @@ dialog::backdrop {
 
 @media (max-width: 1100px) {
   .overview-grid,
-  .detail-grid {
+  .detail-grid,
+  .method-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 48px;
+  }
+
+  .method-aside {
+    position: static;
+    order: -1;
+    max-width: 520px;
   }
 
   .header-inner {
@@ -2310,8 +2424,8 @@ dialog::backdrop {
     font-size: 19px;
   }
 
-  .rank-card-metrics {
-    grid-template-columns: repeat(2, 1fr);
+  .method-grid {
+    gap: 40px;
   }
 }
 
@@ -2329,7 +2443,7 @@ dialog::backdrop {
   }
 
   .primary-nav a {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .header-actions {
@@ -2343,6 +2457,10 @@ dialog::backdrop {
 
   .header-actions a.icon-button {
     display: none;
+  }
+
+  .rank-card-metrics {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 

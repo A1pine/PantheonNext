@@ -41,7 +41,7 @@ const METRIC_DEFINITIONS = [
   ["Closed issues", "closedIssues"],
   ["Open pull requests", "openPrs"],
   ["Closed pull requests", "closedPrs"],
-  ["Contributors", "contributors"],
+  ["Mentionable users", "contributors"],
   ["Commits", "commits"],
 ];
 
@@ -476,6 +476,7 @@ export async function render(root, { category, owner, name, client, signal }) {
       el(
         "a",
         {
+          class: "github-action",
           href: row.url || `https://github.com/${row.name}`,
           target: "_blank",
           rel: "noopener noreferrer",

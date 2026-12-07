@@ -370,7 +370,7 @@ export async function render(root, { category, client, signal }) {
               : {
                   label: "First snapshot",
                   title: "Momentum starts with the next snapshot",
-                  body: "This run establishes the baseline. Deltas and sparklines appear after the next daily snapshot.",
+                  body: "The next daily run adds the first comparison.",
                 }
         ),
     bundle.previousDate
@@ -392,16 +392,18 @@ export async function render(root, { category, client, signal }) {
       emptyBlock({
         label: "Building history",
         title: "The trend starts with the next snapshot",
-        body: "Totals are computed across the repositories present in each snapshot, so roster changes can move the line.",
+        body: "Totals follow the repositories present in each sampled snapshot, so roster changes can move the line.",
       }),
-    el(
-      "p",
-      {
-        class: "panel-foot",
-        text:
-          "Totals follow the repositories present in each sampled snapshot.",
-      }
-    )
+    trend
+      ? el(
+          "p",
+          {
+            class: "panel-foot",
+            text:
+              "Totals follow the repositories present in each sampled snapshot.",
+          }
+        )
+      : null
   );
 
   const recentPanel = el(

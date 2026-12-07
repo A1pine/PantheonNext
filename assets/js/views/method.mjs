@@ -9,23 +9,27 @@ function section(title, ...content) {
 }
 
 export function render(root) {
-  root.replaceChildren(
+  const head = el(
+    "header",
+    { class: "method-head" },
+    el("p", { class: "eyebrow", text: "Method" }),
+    el("h1", { class: "display" }, "How the heat index works."),
+    el("p", {
+      class: "lede",
+      text: "Pantheon watches a curated list of open-source research projects, captures a daily GitHub snapshot, and turns recent movement into a comparative heat score. It is a reading aid, not a verdict on research quality.",
+    })
+  );
+
+  const main = el(
+    "div",
+    { class: "method-main" },
     el(
-      "article",
-      { class: "method" },
-      el("p", { class: "eyebrow", text: "Method" }),
-      el("h1", { class: "display" }, "How the heat index works."),
-      el("p", {
-        class: "lede",
-        text: "Pantheon watches a curated list of open-source research projects, captures a daily GitHub snapshot, and turns recent movement into a comparative heat score. It is a reading aid, not a verdict on research quality.",
-      }),
-      el(
-        "div",
-        { class: "prose" },
+      "div",
+      { class: "prose" },
         ...section(
           "What is measured",
           el("p", {
-            text: "Each category has its own watchlist. The Science list focuses on automated research and scientific agents; the General list tracks adjacent tooling and agent infrastructure. Every daily run records stars, forks, watchers, issues, pull requests, contributors and commits for each repository.",
+            text: "Each category has its own watchlist. The Science list focuses on automated research and scientific agents; the General list tracks adjacent tooling and agent infrastructure. Every daily run records stars, forks, watchers, issues, pull requests, mentionable users and commits for each repository.",
           }),
           el("p", {
             text: "Rankings are normalized within a category. A score of 48.9 means 48.9 on that category's scale for that day; it cannot be compared directly with the other category or with a different day's ranking.",
@@ -85,7 +89,7 @@ export function render(root) {
         ...section(
           "Momentum and total heat",
           el("p", {
-            text: "Score.py compares the current snapshot with the exact 1-, 3- and 7-day snapshots. Each movement metric (stars, forks, commits, closed PRs, closed issues) is normalized across the category, then averaged. Negative movement is clamped to zero for scoring, so heat measures positive activity only.",
+            text: "Score.py compares the current snapshot with the exact 1-, 3- and 7-day snapshots. All numeric movement values in the category and window share one min–max normalization pool; the five values for a repository are then averaged. Negative movement is clamped to zero for scoring, so heat measures positive activity only.",
           }),
           el(
             "div",
@@ -95,7 +99,7 @@ export function render(root) {
             "heat = 0.40 × 1-day + 0.30 × 3-day + 0.30 × 7-day"
           ),
           el("p", {
-            text: "When a window has no matching earlier snapshot, or a metric is missing, that value falls back to 50% of the age-adjusted base score. This is why a fresh deployment can show equal 1-, 3- and 7-day scores. The detail page marks that fallback explicitly.",
+            text: "When a window has no matching earlier snapshot, every value in that window falls back to 50% of the age-adjusted base score. This is why a fresh deployment can show equal 1-, 3- and 7-day scores. The detail page marks that fallback explicitly.",
           }),
           el(
             "p",
@@ -124,6 +128,7 @@ export function render(root) {
           el("ul", {},
             el("li", { text: "Heat rewards movement, not importance. A small, fast-growing project can outrank a large, quiet one." }),
             el("li", { text: "Community activity saturates at 100; compare the component values on the detail page rather than reading total heat alone." }),
+            el("li", { text: "The contributor field is GitHub's mentionable-user count, not a count of commit authors." }),
             el("li", { text: "A high star count is not a high heat score by itself. Stars enter both the base score and the increment windows." }),
             el("li", { text: "Unscored repositories remain searchable and sortable; they are not silently removed from the list." })
           )
@@ -163,6 +168,71 @@ export function render(root) {
           )
         )
       )
+  );
+
+  const aside = el(
+    "aside",
+    { class: "method-aside" },
+    el("p", { class: "eyebrow", text: "At a glance" }),
+    el(
+      "dl",
+      { class: "method-facts" },
+      ...[
+        ["Base weights", "40 / 30 / 30"],
+        ["Heat windows", "1 / 3 / 7 days"],
+        ["Snapshot set", "D-7 … D"],
+        ["Daily update", "~16:00 UTC"],
+        ["Daily pick", "Local only"],
+      ].map(([term, value]) =>
+        el(
+          "div",
+          {},
+          el("dt", { text: term }),
+          el("dd", { text: value })
+        )
+      )
+    ),
+    el(
+      "p",
+      { class: "method-aside-links" },
+      el(
+        "a",
+        {
+          href: "https://github.com/cadslab/Pantheon/blob/main/score.py",
+          target: "_blank",
+          rel: "noopener noreferrer",
+        },
+        "score.py"
+      ),
+      " · ",
+      el(
+        "a",
+        {
+          href: "https://github.com/cadslab/Pantheon/tree/main/repos",
+          target: "_blank",
+          rel: "noopener noreferrer",
+        },
+        "watchlists"
+      ),
+      " · ",
+      el(
+        "a",
+        {
+          href: "https://github.com/cadslab/Pantheon",
+          target: "_blank",
+          rel: "noopener noreferrer",
+        },
+        "source"
+      )
+    )
+  );
+
+  root.replaceChildren(
+    el(
+      "article",
+      { class: "method" },
+      head,
+      el("div", { class: "method-grid" }, main, aside)
     )
   );
 }
