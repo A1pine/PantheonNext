@@ -219,7 +219,36 @@ function cardItem(row, { category, selected, onToggle, previousDate, previousErr
   );
 }
 
-function compareDialog(selected, category) {
+function compareSummary(a, b) {
+  const comparisons = [
+    ["heat", a.heat?.total, b.heat?.total, formatScore],
+    ["stars", a.metrics.stars, b.metrics.stars, formatCompact],
+    ["forks", a.metrics.forks, b.metrics.forks, formatCompact],
+    ["mentionable users", a.metrics.contributors, b.metrics.contributors, formatCompact],
+    ["star change", a.delta?.stars, b.delta?.stars, formatSigned],
+  ];
+  const groups = new Map();
+  for (const [label, aValue, bValue, formatter] of comparisons) {
+    if (!Number.isFinite(aValue) || !Number.isFinite(bValue)) continue;
+    if (aValue === bValue) continue;
+    const winner = aValue > bValue ? a : b;
+    const leads = groups.get(winner.name) || [];
+    leads.push(`${label} by ${formatter(Math.abs(aValue - bValue))}`);
+    groups.set(winner.name, leads);
+  }
+  const parts = [...groups.entries()].map(
+    ([name, leads]) => `${name} leads ${leads.join(", ")}`
+  );
+  return el(
+    "p",
+    { class: "compare-summary" },
+    parts.length
+      ? `${parts.join(". ")}.`
+      : "The two projects are tied on the headline metrics."
+  );
+}
+
+function compareDialog(selected, category, context) {
   const dialog = el("dialog", { "aria-label": "Compare repositories" });
   const body = el("div", { class: "dialog-body" });
   function closeDialog() {
@@ -251,7 +280,7 @@ function compareDialog(selected, category) {
       ["Stars", formatCompact(row.metrics.stars)],
       ["Star change", formatSigned(row.delta?.stars ?? null)],
       ["Forks", formatCompact(row.metrics.forks)],
-      ["Contributors", formatCompact(row.metrics.contributors)],
+      ["Mentionable users", formatCompact(row.metrics.contributors)],
       ["Created", row.createdAt ? formatDateKey(row.createdAt.slice(0, 10).replace(/-/g, "")) : "—"],
       [
         "Last commit",
@@ -267,26 +296,48 @@ function compareDialog(selected, category) {
       el("h3", {}, repoLink(row, category, "compare-name")),
       languageCell(row),
       el(
-        "dl",
-        { class: "compare-metrics" },
-        ...metrics.flatMap(([label, value]) => [
-          el("div", { class: "compare-metric" }, el("dt", { text: label }), el("dd", { text: value })),
-        ])
-      ),
-      el(
         "a",
         {
-          class: "method-link",
+          class: "button",
           href: row.url || `https://github.com/${row.name}`,
           target: "_blank",
           rel: "noopener noreferrer",
         },
         "View on GitHub ↗"
+      ),
+      el(
+        "dl",
+        { class: "compare-metrics" },
+        ...metrics.flatMap(([label, value]) => [
+          el("div", { class: "compare-metric" }, el("dt", { text: label }), el("dd", { text: value })),
+        ])
       )
     );
   });
 
-  body.append(el("div", { class: "compare-grid" }, ...columns));
+  let baselineNote;
+  if (context.previousError) {
+    baselineNote =
+      "The earlier snapshot could not be read, so star changes and period comparisons are unavailable.";
+  } else if (!context.previousDate) {
+    baselineNote =
+      "First snapshot: there is no earlier baseline for star changes or period comparisons. Equal 1-, 3- and 7-day heat values use the documented 50% fallback.";
+  } else {
+    baselineNote = `Star changes compare ${formatDateKey(
+      context.previousDate
+    )} with ${formatDateKey(context.date)}.`;
+  }
+  if (context.heatDate && context.heatDate !== context.date) {
+    baselineNote += ` Heat is from ${formatDateKey(
+      context.heatDate
+    )}, which differs from the snapshot date.`;
+  }
+
+  body.append(
+    compareSummary(entries[0], entries[1]),
+    el("p", { class: "dialog-note", text: baselineNote }),
+    el("div", { class: "compare-grid" }, ...columns)
+  );
   dialog.append(
     el(
       "div",
@@ -681,7 +732,7 @@ export async function render(root, { category, state, client, signal }) {
   compareButton.addEventListener("click", () => {
     if (selected.size !== 2) return;
     if (compare) compare.dialog.remove();
-    compare = compareDialog(selected, category);
+    compare = compareDialog(selected, category, bundle);
     root.append(compare.dialog);
     compare.open();
   });
