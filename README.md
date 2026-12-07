@@ -3,7 +3,7 @@
 # Pantheon for Auto Research
 
 <p align="center">
-  <a href="#Overview">Overview</a> · <a href="#Advantages">Advantages</a> · <a href="#Quick-Start">Quick Start</a> · <a href="#Project-Structure">Project Structure</a> · <a href="#Roadmap">Roadmap</a> · <a href="#License">License</a> · <a href="#Contributing">Contributing</a> · <a href="#Contact--Support">Contact & Support</a>
+  <a href="#project-overview">Overview</a> · <a href="#core-advantages">Advantages</a> · <a href="#quick-start">Quick Start</a> · <a href="#project-structure">Project Structure</a> · <a href="#license">License</a> · <a href="#contributing">Contributing</a> · <a href="#contact--support">Contact & Support</a>
 </p>
 
 </div>
@@ -12,7 +12,7 @@
   <p>✨ Wisdom Unlocks the Path · Automated Research ✨</p>
   <p>
     <a href="#license"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
-    <a href="#language"><img src="https://img.shields.io/badge/Language-Multi--lang-brightgreen.svg" alt="Language: Multi-lang"></a>
+    <a href="#project-structure"><img src="https://img.shields.io/badge/Language-Multi--lang-brightgreen.svg" alt="Language: Multi-lang"></a>
     <a href="#contributing"><img src="https://img.shields.io/badge/Contributions-Welcome-orange.svg" alt="Contributions Welcome"></a>
   </p>
 </div>
@@ -25,39 +25,61 @@ In traditional research models, researchers often spend enormous amounts of time
 
 ## Core Advantages
 
-| Feature                         | Details                                                                                                           |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Automated Information Filtering | Intelligently identifies core information in massive literature/data and filters out invalid content              |
-| Lightweight Interaction         | Minimalist interactive design based on front-end pages, no complex configuration required for use                 |
-| Open-Source Freedom             | Licensed under the MIT Agreement, free to modify, distribute, and use commercially with no licensing restrictions |
+| Feature                  | Details                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Daily heat ranking       | A transparent, category-normalized heat score built from activity, momentum, community signals and repo age |
+| Fast comparison          | Search, language filters, sortable rankings, a two-repository compare dialog and per-repository detail pages |
+| Honest data states       | Snapshot dates, score-date mismatches, missing baselines and stale data are named instead of hidden          |
+| Local-first daily pick   | One private “today's pick” per browser per day; stored in localStorage and never mixed into rankings         |
+| Static, dependency-free  | No frontend build, no chart library, no CDN; deployable directly on GitHub Pages                             |
+| Open methodology         | The score lives in `score.py`; every input snapshot and calculated score is committed to the repository      |
 
 ## Quick Start
 
-### Prerequisites
+### Visit the dashboard
 
-- Modern web browser (latest versions of Chrome / Firefox / Safari / Edge)
-- No local deployment required; access directly via web page
+Open [https://cadslab.github.io/Pantheon/](https://cadslab.github.io/Pantheon/) in a modern browser. No account or upload is required.
 
-### Usage Steps
+- `#/overview/science` — current leaders, movers, star history and recently created projects
+- `#/rankings/science` — search, filter, sort and compare repositories
+- `#/method` — formula, weights, fallback rules and data caveats
+- Click a repository name to open its detail page and its local daily pick
 
-1. Visit the project official website: [https://cadslab.github.io/Pantheon/](https://cadslab.github.io/Pantheon/)
-2. Enter research keywords or upload materials to be analyzed according to page guidelines
-3. Wait for the system to perform automated analysis and obtain structured research conclusions/information summaries
-4. Export analysis results (supports Markdown / PDF / TXT formats)
+### Run locally
+
+```bash
+./run_local.sh            # http://localhost:8000
+./run_local.sh --refresh  # fetch fresh GitHub data first (needs PANTHEON_TOKEN)
+```
+
+See [RUN_LOCAL.md](./RUN_LOCAL.md) for token setup, data refresh and test commands.
 
 ## Project Structure
 
 ```
 Pantheon/
-├── LICENSE               # MIT License file
-├── README.md             # Core English documentation
-├── README.zh-CN.md       # Core Chinese documentation
-├── index.html            # Project front-end entry page
-├── assets/               # Static resources (styles, images, scripts)
-│   ├── css/              # Style files
-│   ├── js/               # JavaScript logic files
-│   └── images/           # Image resources for the project
-└── docs/                 # Extended documentation (usage examples, API docs, etc.)
+├── index.html                  # Dashboard shell (ES module entry)
+├── assets/
+│   ├── css/app.css             # Design tokens, layout and components
+│   ├── js/
+│   │   ├── app.mjs             # Boot, routing, theme, vote rollover
+│   │   ├── data.mjs            # Manifest-first snapshot loading
+│   │   ├── metrics.mjs         # Merge, deltas, ranking and sorting
+│   │   ├── format.mjs          # Dates, numbers and deltas
+│   │   ├── charts.mjs          # CSS bars and SVG trends
+│   │   ├── router.mjs          # Hash routes and query state
+│   │   ├── vote.mjs            # Local daily pick
+│   │   └── views/              # Overview, rankings, detail, method
+│   └── pantheon.png            # Repository banner
+├── fetch_stats.py              # GitHub GraphQL snapshots -> status/
+├── score.py                    # Heat calculation -> scores/
+├── snapshot_index.py           # status/index.json manifest writer
+├── repos/                      # Watchlists (science.json, general.json)
+├── status/                     # Daily snapshots (latest 7 days)
+├── scores/                     # Heat summaries and score history
+├── birth/                      # First-seen creation timestamps
+├── tests/                      # Python unittest + Node tests
+└── .github/workflows/          # Daily data update + test workflow
 ```
 ## 🔥 Citation
 
@@ -77,6 +99,13 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 We warmly welcome contributions from the community! Whether it's bug fixes, feature enhancements, documentation improvements, or proposal of new ideas, all forms of contribution are valued.
 
 Please ensure your code adheres to the project's coding standards and includes appropriate test cases (if applicable). For major changes, it is recommended to open an issue first to discuss the proposed modification with the maintainers.
+
+Before opening a pull request, run the same checks as CI:
+
+```bash
+python3 -m unittest discover -s tests -t . -v
+node --test tests/frontend/*.test.mjs
+```
 
 ## Contact & Support
 
