@@ -31,6 +31,7 @@ import {
 } from "../ui.mjs";
 
 const PAGE_SIZE = 25;
+const selectionsByCategory = new Map();
 
 function categoryLabel(category) {
   return category === "general" ? "General" : "Science";
@@ -296,7 +297,16 @@ export async function render(root, { category, state, client, signal }) {
   const gapDays = bundle.previousDate
     ? daysBetweenKeys(bundle.previousDate, bundle.date)
     : null;
-  const selected = new Map();
+  let selected = selectionsByCategory.get(category);
+  if (!selected) {
+    selected = new Map();
+    selectionsByCategory.set(category, selected);
+  }
+  for (const key of [...selected.keys()]) {
+    const fresh = rows.find((row) => row.key === key);
+    if (fresh) selected.set(key, fresh);
+    else selected.delete(key);
+  }
   const current = {
     q: state.q,
     lang: state.lang,
@@ -415,7 +425,7 @@ export async function render(root, { category, state, client, signal }) {
   const compareTraySlot = el("div");
   const listSection = el(
     "section",
-    { "aria-label": "Repository rankings" },
+    { class: "rankings-list", "aria-label": "Repository rankings" },
     el("div", { class: "table-scroll" }, table),
     cardList
   );

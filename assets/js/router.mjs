@@ -8,7 +8,6 @@ const SORT_KEYS = new Set([
   "stars",
   "deltaStars",
   "forks",
-  "contributors",
   "lastCommit",
   "name",
 ]);
