@@ -95,6 +95,41 @@ class BuildSnapshotIndexTests(unittest.TestCase):
         )
 
 
+class WriteJsonAtomicTests(unittest.TestCase):
+    def setUp(self):
+        self._temp_dir = tempfile.TemporaryDirectory()
+        self.directory = Path(self._temp_dir.name)
+
+    def tearDown(self):
+        self._temp_dir.cleanup()
+
+    def test_writes_and_replaces_json_without_temp_leftovers(self):
+        target = self.directory / "payload.json"
+
+        snapshot_index.write_json_atomic(target, {"value": 1})
+        snapshot_index.write_json_atomic(target, {"value": 2})
+
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"value": 2})
+        self.assertEqual(
+            [path.name for path in self.directory.glob(".*.tmp")], []
+        )
+
+    def test_failed_replace_preserves_previous_file(self):
+        target = self.directory / "payload.json"
+        snapshot_index.write_json_atomic(target, {"value": 1})
+
+        with patch.object(
+            snapshot_index.os, "replace", side_effect=OSError("disk full")
+        ):
+            with self.assertRaises(OSError):
+                snapshot_index.write_json_atomic(target, {"value": 2})
+
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"value": 1})
+        self.assertEqual(
+            [path.name for path in self.directory.glob(".*.tmp")], []
+        )
+
+
 class WriteSnapshotIndexTests(unittest.TestCase):
     def setUp(self):
         self._temp_dir = tempfile.TemporaryDirectory()
