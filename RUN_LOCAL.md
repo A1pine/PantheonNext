@@ -55,6 +55,8 @@ export PANTHEON_TOKEN=ghp_xxxxxxxx
 
 `fetch_stats.py` 保留最近 8 天的快照（D-7 到 D，确保 7 日窗口有基线），并在结束时原子写入 `status/index.json`。`score.py` 的增量依赖精确的 1/3/7 天前的快照；缺少对应日期时，热度窗口会回退到「年龄修正后基础分的 50%」，页面会明确标注。
 
+当前 `status/` 从 2026-12-08 重新开始积累历史；趋势和 7 日窗口需要连续 8 次每日运行后才会完整。在此之前，界面显示「首次快照/基线」状态，不会伪造历史。`fetch_stats.py` 在扫描前会先用一次低成本的 rate-limit 查询校验 `PANTHEON_TOKEN`；Token 无效或过期会直接退出，不会写出不完整的快照。
+
 ## 测试
 
 ```bash
