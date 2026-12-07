@@ -119,6 +119,13 @@ test("a category with dates but no valid files also falls back", async () => {
       general: { dates: [], files: {} },
     },
   };
+  const arrayFiles = {
+    version: 1,
+    categories: {
+      science: { dates: [], files: [] },
+      general: { dates: [], files: {} },
+    },
+  };
   const { fetchImpl } = createServer({
     "/Pantheon/status/index.json": broken,
     "/Pantheon/scores/science_heat.json": heatRows,
@@ -132,6 +139,17 @@ test("a category with dates but no valid files also falls back", async () => {
 
   const bundle = await client.bundle("science");
   assert.equal(bundle.date, "20261208");
+
+  const arrayClient = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl: createServer({
+      "/Pantheon/status/index.json": arrayFiles,
+      "/Pantheon/scores/science_heat.json": heatRows,
+      "/Pantheon/status/science_20261208.json": currentRows,
+    }).fetchImpl,
+    now: fixedNow,
+  });
+  assert.equal((await arrayClient.bundle("science")).date, "20261208");
 });
 
 test("bundle follows the manifest first and caches requests", async () => {
