@@ -12,6 +12,7 @@ import * as overviewView from "./views/overview.mjs";
 import * as rankingsView from "./views/rankings.mjs";
 import * as detailView from "./views/detail.mjs";
 import * as methodView from "./views/method.mjs";
+import { VOTE_STORAGE_KEY, voteStore } from "./vote.mjs";
 
 const THEME_KEY = "pantheon-theme";
 const main = document.getElementById("main");
@@ -22,6 +23,36 @@ const client = createDataClient();
 let renderToken = 0;
 let routeController = null;
 let lastRouteKey = null;
+let lastVoteDate = voteStore.getToday()?.date || "";
+
+function voteDate() {
+  return voteStore.getToday()?.date || "";
+}
+
+function scheduleVoteRollover() {
+  const now = new Date();
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+  const delay = Math.max(1000, next.getTime() - now.getTime());
+  window.setTimeout(() => {
+    lastVoteDate = voteDate();
+    render();
+    scheduleVoteRollover();
+  }, delay);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  const next = voteDate();
+  if (next === lastVoteDate) return;
+  lastVoteDate = next;
+  render();
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== VOTE_STORAGE_KEY) return;
+  lastVoteDate = voteDate();
+  render();
+});
 
 skipLink?.addEventListener("click", (event) => {
   event.preventDefault();
@@ -117,6 +148,7 @@ function showError(error) {
 async function render() {
   const route = parseHash(window.location.hash);
   const category = route.category || "science";
+  lastVoteDate = voteDate();
   const routeKey = `${route.view}|${category}|${route.owner || ""}|${
     route.name || ""
   }`;
@@ -176,4 +208,5 @@ if (!window.location.hash) {
 
 window.addEventListener("hashchange", render);
 syncThemeButton();
+scheduleVoteRollover();
 render();
