@@ -111,6 +111,29 @@ test("a malformed category does not suppress the snapshot fallback", async () =>
   assert.equal(bundle.date, "20261208");
 });
 
+test("a category with dates but no valid files also falls back", async () => {
+  const broken = {
+    version: 1,
+    categories: {
+      science: { dates: ["20261208"], files: {} },
+      general: { dates: [], files: {} },
+    },
+  };
+  const { fetchImpl } = createServer({
+    "/Pantheon/status/index.json": broken,
+    "/Pantheon/scores/science_heat.json": heatRows,
+    "/Pantheon/status/science_20261208.json": currentRows,
+  });
+  const client = createDataClient({
+    baseUrl: ROOT,
+    fetchImpl,
+    now: fixedNow,
+  });
+
+  const bundle = await client.bundle("science");
+  assert.equal(bundle.date, "20261208");
+});
+
 test("bundle follows the manifest first and caches requests", async () => {
   const { calls, fetchImpl } = createServer({
     "/Pantheon/status/index.json": manifest,
