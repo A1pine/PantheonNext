@@ -591,6 +591,7 @@ main:focus {
 }
 
 .rank-fill {
+  display: block;
   width: var(--w);
   height: 100%;
   background: var(--accent);
@@ -1962,6 +1963,16 @@ dialog::backdrop {
 
   .section {
     margin-top: 42px;
+  }
+
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .section-meta {
+    text-align: left;
   }
 
   .overview-grid {
