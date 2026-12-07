@@ -8,6 +8,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
+from snapshot_index import write_snapshot_index
+
 # ===================== Global Configuration =====================
 TOKEN = os.getenv("PANTHEON_TOKEN")
 HEADERS = {"Authorization": f"Bearer {TOKEN}"}
@@ -491,10 +493,15 @@ if __name__ == "__main__":
     print(
         f"Start processing (target config count: {len(existing_configs)}) : {existing_configs}\n"
     )
-    for file_name in existing_configs:
-        process_target_config(file_name)
-        if STOP_FLAG:
-            break
+    try:
+        for file_name in existing_configs:
+            process_target_config(file_name)
+            if STOP_FLAG:
+                break
+    finally:
+        # Keep the manifest truthful even when a run is interrupted.
+        index_path = write_snapshot_index(STATUS_DIR)
+        print(f"[Index] Snapshot manifest written: {index_path}")
 
     print("=" * 80)
     print(
