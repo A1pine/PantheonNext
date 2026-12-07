@@ -65,31 +65,31 @@ test("voteMatches ignores case and surrounding whitespace", () => {
   assert.equal(voteMatches(null, "science", "org/project"), false);
 });
 
-test("one vote is allowed per local day across categories", () => {
+test("one vote is allowed per local day across categories", async () => {
   const storage = new MemoryStorage();
   const store = createVoteStore({ storage, now: fixedNow(8) });
 
   assert.equal(store.getToday(), null);
-  const first = store.vote("science", "org/one");
+  const first = await store.vote("science", "org/one");
   assert.equal(first.ok, true);
   assert.equal(store.getToday().repo, "org/one");
 
-  const second = store.vote("general", "org/two");
+  const second = await store.vote("general", "org/two");
   assert.equal(second.ok, false);
   assert.equal(second.reason, "already-voted");
   assert.equal(second.vote.repo, "org/one");
   assert.equal(store.getToday().repo, "org/one");
 });
 
-test("a new local day allows a new pick and overwrites the old one", () => {
+test("a new local day allows a new pick and overwrites the old one", async () => {
   const storage = new MemoryStorage();
   let day = 8;
   const store = createVoteStore({ storage, now: () => new Date(2026, 11, day, 12) });
 
-  assert.equal(store.vote("science", "org/one").ok, true);
+  assert.equal((await store.vote("science", "org/one")).ok, true);
   day = 9;
   assert.equal(store.getToday(), null);
-  assert.equal(store.vote("general", "org/two").ok, true);
+  assert.equal((await store.vote("general", "org/two")).ok, true);
   assert.equal(store.getToday().category, "general");
 
   const stored = JSON.parse(storage.getItem(VOTE_STORAGE_KEY));
@@ -97,18 +97,21 @@ test("a new local day allows a new pick and overwrites the old one", () => {
   assert.equal(stored.repo, "org/two");
 });
 
-test("malformed stored data does not block today's vote", () => {
+test("malformed stored data does not block today's vote", async () => {
   const storage = new MemoryStorage({ [VOTE_STORAGE_KEY]: "{broken" });
   const store = createVoteStore({ storage, now: fixedNow(8) });
 
   assert.equal(store.getToday(), null);
-  assert.equal(store.vote("science", "org/project").ok, true);
+  assert.equal((await store.vote("science", "org/project")).ok, true);
 });
 
-test("missing or failing storage degrades without throwing", () => {
+test("missing or failing storage degrades without throwing", async () => {
   const unavailable = createVoteStore({ storage: null, now: fixedNow(8) });
   assert.equal(unavailable.getToday(), null);
-  assert.equal(unavailable.vote("science", "org/project").reason, "storage-unavailable");
+  assert.equal(
+    (await unavailable.vote("science", "org/project")).reason,
+    "storage-unavailable"
+  );
 
   const failing = {
     getItem() {
@@ -120,5 +123,35 @@ test("missing or failing storage degrades without throwing", () => {
   };
   const store = createVoteStore({ storage: failing, now: fixedNow(8) });
   assert.equal(store.getToday(), null);
-  assert.equal(store.vote("science", "org/project").reason, "storage-unavailable");
+  assert.equal(
+    (await store.vote("science", "org/project")).reason,
+    "storage-unavailable"
+  );
+});
+
+test("Web Locks serializes two tabs sharing one storage", async () => {
+  const storage = new MemoryStorage();
+  let queue = Promise.resolve();
+  const locks = {
+    request(_name, callback) {
+      const run = queue.then(callback, callback);
+      queue = run.catch(() => {});
+      return run;
+    },
+  };
+  const firstTab = createVoteStore({ storage, locks, now: fixedNow(8) });
+  const secondTab = createVoteStore({ storage, locks, now: fixedNow(8) });
+
+  const [first, second] = await Promise.all([
+    firstTab.vote("science", "org/first"),
+    secondTab.vote("general", "org/second"),
+  ]);
+
+  assert.equal([first.ok, second.ok].filter(Boolean).length, 1);
+  assert.equal(
+    [first.reason, second.reason].filter((reason) => reason === "already-voted")
+      .length,
+    1
+  );
+  assert.equal(JSON.parse(storage.getItem(VOTE_STORAGE_KEY)).repo, "org/first");
 });

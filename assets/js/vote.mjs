@@ -41,12 +41,22 @@ export function voteMatches(vote, category, repo) {
 
 export function createVoteStore({
   storage,
+  locks,
   now = () => new Date(),
 } = {}) {
   function getStorage() {
     if (storage !== undefined) return storage;
     try {
       return globalThis.localStorage || null;
+    } catch {
+      return null;
+    }
+  }
+
+  function getLocks() {
+    if (locks !== undefined) return locks;
+    try {
+      return globalThis.navigator?.locks || null;
     } catch {
       return null;
     }
@@ -67,29 +77,43 @@ export function createVoteStore({
       return read(storageValue, todayKey(now()));
     },
 
-    vote(category, repo) {
-      const storageValue = getStorage();
-      if (!storageValue) {
-        return { ok: false, reason: "storage-unavailable", vote: null };
-      }
+    async vote(category, repo) {
+      const perform = () => {
+        const storageValue = getStorage();
+        if (!storageValue) {
+          return { ok: false, reason: "storage-unavailable", vote: null };
+        }
 
-      const today = todayKey(now());
-      const existing = read(storageValue, today);
-      if (existing) {
-        return { ok: false, reason: "already-voted", vote: existing };
-      }
+        const today = todayKey(now());
+        const existing = read(storageValue, today);
+        if (existing) {
+          return { ok: false, reason: "already-voted", vote: existing };
+        }
 
-      const vote = {
-        date: today,
-        category,
-        repo: String(repo).trim(),
+        const vote = {
+          date: today,
+          category,
+          repo: String(repo).trim(),
+        };
+        try {
+          storageValue.setItem(VOTE_STORAGE_KEY, JSON.stringify(vote));
+        } catch {
+          return { ok: false, reason: "storage-unavailable", vote: null };
+        }
+        return { ok: true, reason: null, vote };
       };
-      try {
-        storageValue.setItem(VOTE_STORAGE_KEY, JSON.stringify(vote));
-      } catch {
-        return { ok: false, reason: "storage-unavailable", vote: null };
+
+      const lockManager = getLocks();
+      if (lockManager?.request) {
+        try {
+          return await lockManager.request("pantheon.daily-pick", perform);
+        } catch {
+          // Lock support can be unavailable despite the API existing; the
+          // read-then-write fallback is still better than blocking voting.
+          return perform();
+        }
       }
-      return { ok: true, reason: null, vote };
+      return perform();
     },
   };
 }
