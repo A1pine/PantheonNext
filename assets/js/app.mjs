@@ -38,8 +38,16 @@ function scheduleVoteRollover() {
   const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
   const delay = Math.max(1000, next.getTime() - now.getTime());
   window.setTimeout(() => {
-    lastVoteDate = voteDate();
+    const next = voteDate();
+    const changed = next !== lastVoteDate;
+    lastVoteDate = next;
     document.dispatchEvent(new CustomEvent(VOTE_CHANGE_EVENT));
+    if (changed) {
+      // Refresh date-dependent labels (snapshot age, stale notices) without
+      // waiting for the next manual reload.
+      client.refresh();
+      render();
+    }
     scheduleVoteRollover();
   }, delay);
 }
@@ -50,6 +58,8 @@ document.addEventListener("visibilitychange", () => {
   if (next === lastVoteDate) return;
   lastVoteDate = next;
   document.dispatchEvent(new CustomEvent(VOTE_CHANGE_EVENT));
+  client.refresh();
+  render();
 });
 
 window.addEventListener("storage", (event) => {
