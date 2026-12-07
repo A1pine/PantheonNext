@@ -129,6 +129,31 @@ test("missing or failing storage degrades without throwing", async () => {
   );
 });
 
+test("vote waits for the Web Lock before touching storage", async () => {
+  const storage = new MemoryStorage();
+  let release = null;
+  let requested = 0;
+  const locks = {
+    request(_name, callback) {
+      requested += 1;
+      return new Promise((resolve) => {
+        release = () => Promise.resolve(callback()).then(resolve);
+      });
+    },
+  };
+  const store = createVoteStore({ storage, locks, now: fixedNow(8) });
+
+  const waiting = store.vote("science", "org/project");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(requested, 1);
+  assert.equal(storage.getItem(VOTE_STORAGE_KEY), null);
+
+  release();
+  const result = await waiting;
+  assert.equal(result.ok, true);
+  assert.equal(JSON.parse(storage.getItem(VOTE_STORAGE_KEY)).repo, "org/project");
+});
+
 test("Web Locks serializes two tabs sharing one storage", async () => {
   const storage = new MemoryStorage();
   let queue = Promise.resolve();
