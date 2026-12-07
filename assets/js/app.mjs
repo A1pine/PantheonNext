@@ -35,14 +35,11 @@ function scheduleVoteRollover() {
   const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
   const delay = Math.max(1000, next.getTime() - now.getTime());
   window.setTimeout(() => {
-    const nextDate = todayKey();
-    const changed = nextDate !== lastLocalDate;
-    lastLocalDate = nextDate;
+    const changed = todayKey() !== lastLocalDate;
     document.dispatchEvent(new CustomEvent(VOTE_CHANGE_EVENT));
     if (changed) {
-      // The local calendar day changed. Refresh date-dependent labels
-      // (snapshot age, stale notices) even when the user never voted.
-      client.refresh();
+      // render() detects the local date rollover, refreshes the cache and
+      // updates snapshot-age labels even when the user never voted.
       render();
     }
     scheduleVoteRollover();
@@ -51,11 +48,8 @@ function scheduleVoteRollover() {
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
-  const nextDate = todayKey();
-  if (nextDate === lastLocalDate) return;
-  lastLocalDate = nextDate;
+  if (todayKey() === lastLocalDate) return;
   document.dispatchEvent(new CustomEvent(VOTE_CHANGE_EVENT));
-  client.refresh();
   render();
 });
 
@@ -158,7 +152,11 @@ function showError(error) {
 async function render() {
   const route = parseHash(window.location.hash);
   const category = route.category || "science";
-  lastLocalDate = todayKey();
+  const currentDate = todayKey();
+  if (currentDate !== lastLocalDate) {
+    lastLocalDate = currentDate;
+    client.refresh();
+  }
   const routeKey = `${route.view}|${category}|${route.owner || ""}|${
     route.name || ""
   }`;
