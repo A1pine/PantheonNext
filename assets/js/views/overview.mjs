@@ -278,14 +278,21 @@ export async function render(root, { category, client, signal }) {
     );
   }
   if (heatMismatch) {
+    const scoresAreNewer = heatMismatch > bundle.date;
     notices.push(
       notice(
-        el("strong", { text: "Scores lag the snapshot. " }),
-        `Heat was last calculated on ${formatDateKey(
-          heatMismatch
-        )}, while this snapshot is from ${formatDateKey(
-          bundle.date
-        )}. Unscored repositories are shown as such.`
+        el("strong", { text: "Scores and snapshot differ. " }),
+        scoresAreNewer
+          ? `Heat has been calculated for ${formatDateKey(
+              heatMismatch
+            )}, but the newest snapshot file is ${formatDateKey(
+              bundle.date
+            )}. Scores are withheld until the matching snapshot is available.`
+          : `Heat was last calculated on ${formatDateKey(
+              heatMismatch
+            )}, while this snapshot is from ${formatDateKey(
+              bundle.date
+            )}. Unscored repositories are shown as such.`
       )
     );
   }

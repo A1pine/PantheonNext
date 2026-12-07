@@ -339,8 +339,7 @@ export function createDataClient({
       candidates = manifestValue.categories[category].dates
         .filter((date) => date < beforeDate)
         .slice(0, 3);
-    }
-    if (candidates.length === 0) {
+    } else {
       for (
         let offset = 1;
         offset <= FALLBACK_PREVIOUS_PROBES;
