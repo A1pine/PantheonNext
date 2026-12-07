@@ -97,7 +97,8 @@ export function parseManifest(value) {
       typeof raw === "object" &&
       Array.isArray(raw.dates) &&
       raw.files &&
-      typeof raw.files === "object";
+      typeof raw.files === "object" &&
+      !Array.isArray(raw.files);
 
     if (!isWellFormed) {
       categories[category] = { valid: false, dates: [], files: {} };
