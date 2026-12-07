@@ -2291,6 +2291,7 @@ dialog::backdrop {
     height: 32px;
   }
 
+
   .masthead-top {
     flex-direction: column;
     gap: 10px;
@@ -2311,6 +2312,37 @@ dialog::backdrop {
 
   .rank-card-metrics {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 360px) {
+  .header-inner {
+    gap: 8px;
+  }
+
+  .wordmark-name {
+    font-size: 18px;
+  }
+
+  .primary-nav {
+    gap: 9px;
+  }
+
+  .primary-nav a {
+    font-size: 11px;
+  }
+
+  .header-actions {
+    gap: 2px;
+  }
+
+  .icon-button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .header-actions a.icon-button {
+    display: none;
   }
 }
 
