@@ -135,8 +135,30 @@ def load_repo_list_from_config(config_name):
         return []
 
 
+def normalize_repo_name(name):
+    """GitHub names are case-insensitive; configs and snapshots may differ."""
+    return name.strip().lower() if isinstance(name, str) else ""
+
+
+def dedupe_repo_list(repo_list):
+    """Keep the first spelling of each case-insensitive repository name."""
+    seen = set()
+    unique = []
+    for name in repo_list:
+        key = normalize_repo_name(name)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        unique.append(name.strip())
+    return unique
+
+
+def snapshots_for(snapshot_data, repo_name):
+    return snapshot_data.get(normalize_repo_name(repo_name), {})
+
+
 def load_birth_map(category):
-    """Load repo -> created_at permanent birth record"""
+    """Load normalized repo -> created_at permanent birth record."""
     birth_file = BIRTH_DIR / f"{category}_birth.json"
     birth_map = {}
     if not birth_file.exists():
@@ -149,7 +171,7 @@ def load_birth_map(category):
             repo = entry.get("repo")
             ctime = entry.get("created_at")
             if repo and ctime:
-                birth_map[repo] = ctime
+                birth_map[normalize_repo_name(repo)] = ctime
         print(
             f"[Birth Cache] Loaded {len(birth_map)} records for category [{category}]"
         )
@@ -180,8 +202,9 @@ def main():
             items = json.load(f)
 
         for item in items:
-            repo_name = item["name"]
-            snapshot_data[repo_name][date_str] = item
+            repo_name = normalize_repo_name(item.get("name"))
+            if repo_name:
+                snapshot_data[repo_name][date_str] = item
 
     if not all_dates:
         print("No valid status snapshot data found")
@@ -204,15 +227,17 @@ def main():
         repo_meta_list = []
 
         # First pass: collect raw metrics for repos in config
-        for repo_fullname in repo_list:
-            snapshots = snapshot_data.get(repo_fullname, {})
+        for repo_fullname in dedupe_repo_list(repo_list):
+            repo_key = normalize_repo_name(repo_fullname)
+            snapshots = snapshots_for(snapshot_data, repo_fullname)
             current = snapshots.get(base_date)
             if not current:
                 print(f"Warning: No snapshot found for {repo_fullname}, skip")
                 continue
+            canonical_name = current.get("name") or repo_fullname
 
             # ========= CORE LOGIC：优先永久birth记录 > 快照created_at =========
-            birth_created_raw = birth_map.get(repo_fullname)
+            birth_created_raw = birth_map.get(repo_key)
             if birth_created_raw:
                 repo_created_raw = birth_created_raw
                 src = "BIRTH_CACHE"
@@ -283,7 +308,7 @@ def main():
 
             repo_meta_list.append(
                 {
-                    "repo": repo_fullname,
+                    "repo": canonical_name,
                     "created_at": repo_created_raw,
                     "base_total": base_total,
                     "age_penalty": age_penalty,
