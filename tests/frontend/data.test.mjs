@@ -246,7 +246,7 @@ test("series falls back to older snapshots when the manifest is missing", async 
   );
 });
 
-test("series probes older snapshots when the manifest only lists the latest", async () => {
+test("series trusts a complete manifest that only lists the latest snapshot", async () => {
   const latestOnly = {
     ...manifest,
     categories: {
@@ -257,7 +257,7 @@ test("series probes older snapshots when the manifest only lists the latest", as
       },
     },
   };
-  const { fetchImpl } = createServer({
+  const { calls, fetchImpl } = createServer({
     "/Pantheon/status/index.json": latestOnly,
     "/Pantheon/scores/science_heat.json": heatRows,
     "/Pantheon/status/science_20261208.json": currentRows,
@@ -271,7 +271,11 @@ test("series probes older snapshots when the manifest only lists the latest", as
 
   assert.deepEqual(
     (await client.series("science")).map((entry) => entry.date),
-    ["20261207", "20261208"]
+    ["20261208"]
+  );
+  assert.equal(
+    calls.includes("/Pantheon/status/science_20261207.json"),
+    false
   );
 });
 
@@ -415,23 +419,13 @@ test("aborting one caller leaves the shared request alive for another", async ()
 });
 
 test("abort during a previous probe stops further historical requests", async () => {
-  const latestOnly = {
-    ...manifest,
-    categories: {
-      ...manifest.categories,
-      science: {
-        dates: ["20261208"],
-        files: { "20261208": "science_20261208.json" },
-      },
-    },
-  };
   const calls = [];
   const controller = new AbortController();
   const fetchImpl = (url) => {
     const path = new URL(url).pathname;
     calls.push(path);
     if (path.endsWith("index.json")) {
-      return Promise.resolve(jsonResponse(latestOnly));
+      return Promise.resolve(jsonResponse(null, 404));
     }
     if (path.endsWith("science_heat.json")) {
       return Promise.resolve(jsonResponse(heatRows));
