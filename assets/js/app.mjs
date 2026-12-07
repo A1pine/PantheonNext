@@ -12,7 +12,11 @@ import * as overviewView from "./views/overview.mjs";
 import * as rankingsView from "./views/rankings.mjs";
 import * as detailView from "./views/detail.mjs";
 import * as methodView from "./views/method.mjs";
-import { VOTE_STORAGE_KEY, voteStore } from "./vote.mjs";
+import {
+  VOTE_CHANGE_EVENT,
+  VOTE_STORAGE_KEY,
+  voteStore,
+} from "./vote.mjs";
 
 const THEME_KEY = "pantheon-theme";
 const main = document.getElementById("main");
@@ -35,7 +39,7 @@ function scheduleVoteRollover() {
   const delay = Math.max(1000, next.getTime() - now.getTime());
   window.setTimeout(() => {
     lastVoteDate = voteDate();
-    render();
+    document.dispatchEvent(new CustomEvent(VOTE_CHANGE_EVENT));
     scheduleVoteRollover();
   }, delay);
 }
@@ -45,13 +49,13 @@ document.addEventListener("visibilitychange", () => {
   const next = voteDate();
   if (next === lastVoteDate) return;
   lastVoteDate = next;
-  render();
+  document.dispatchEvent(new CustomEvent(VOTE_CHANGE_EVENT));
 });
 
 window.addEventListener("storage", (event) => {
-  if (event.key !== VOTE_STORAGE_KEY) return;
+  if (event.key !== null && event.key !== VOTE_STORAGE_KEY) return;
   lastVoteDate = voteDate();
-  render();
+  document.dispatchEvent(new CustomEvent(VOTE_CHANGE_EVENT));
 });
 
 skipLink?.addEventListener("click", (event) => {

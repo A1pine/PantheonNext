@@ -29,7 +29,7 @@ import {
   setDocumentTitle,
   setSnapshotChip,
 } from "../ui.mjs";
-import { voteMatches, voteStore } from "../vote.mjs";
+import { VOTE_CHANGE_EVENT, voteMatches, voteStore } from "../vote.mjs";
 
 const PAGE_SIZE = 25;
 const selectionsByCategory = new Map();
@@ -715,6 +715,15 @@ export async function render(root, { category, state, client, signal }) {
     compareTraySlot
   );
   compareTraySlot.append(compareTray);
+
+  const onVoteChange = () => renderRows();
+  document.addEventListener(VOTE_CHANGE_EVENT, onVoteChange);
+  signal?.addEventListener(
+    "abort",
+    () => document.removeEventListener(VOTE_CHANGE_EVENT, onVoteChange),
+    { once: true }
+  );
+
   renderHeader();
   renderRows();
 }
