@@ -351,12 +351,16 @@ export function createDataClient({
       }
     }
 
+    let lastError = null;
     for (const date of uniqueCandidates(candidates)) {
       if (signal?.aborted) throw abortError();
       const result = await loadSnapshot(category, date);
-      if (result.rows) return { date, rows: result.rows };
+      if (result.rows) return { date, rows: result.rows, error: null };
+      if (result.error) lastError = result.error;
     }
-    return null;
+    return lastError
+      ? { date: null, rows: [], error: lastError }
+      : null;
   }
 
   async function seriesInternal(category, { limit = 8 } = {}, signal) {
@@ -383,7 +387,7 @@ export function createDataClient({
           cursor,
           signal
         );
-        if (!previousSnapshot) break;
+        if (!previousSnapshot?.date) break;
         older.push(previousSnapshot.date);
         cursor = previousSnapshot.date;
       }
@@ -436,6 +440,7 @@ export function createDataClient({
       heatRows: scoreRowsForDate(current.heat, current.date),
       previousDate: previousSnapshot?.date || null,
       previousRows: previousSnapshot?.rows || [],
+      previousError: previousSnapshot?.error || null,
       historyRows: scoreRowsForDate(history, current.date),
       series: seriesValue,
     };

@@ -246,7 +246,9 @@ export async function render(root, { category, client, signal }) {
               gapDays === 1 ? " · 1 day" : ` · ${gapDays} days`,
               ` · ${movers.comparableCount} of ${movers.totalCount} comparable`,
             ]
-          : ["This is the first snapshot. Deltas appear after the next daily run."]
+          : bundle.previousError
+            ? ["The earlier snapshot could not be read; deltas are unavailable."]
+            : ["This is the first snapshot. Deltas appear after the next daily run."]
       ),
       signalCell(
         "Snapshot",
@@ -359,11 +361,17 @@ export async function render(root, { category, client, signal }) {
                 title: `Nothing rose since ${formatDateKey(bundle.previousDate)}`,
                 body: "Star totals were flat or lower across the comparable repositories.",
               }
-            : {
-                label: "First snapshot",
-                title: "Momentum starts with the next snapshot",
-                body: "This run establishes the baseline. Deltas and sparklines appear after the next daily snapshot.",
-              }
+            : bundle.previousError
+              ? {
+                  label: "History unavailable",
+                  title: "The earlier snapshot could not be read",
+                  body: "The latest snapshot is shown. Deltas and sparklines return when the data service recovers.",
+                }
+              : {
+                  label: "First snapshot",
+                  title: "Momentum starts with the next snapshot",
+                  body: "This run establishes the baseline. Deltas and sparklines appear after the next daily snapshot.",
+                }
         ),
     bundle.previousDate
       ? el(
