@@ -9,6 +9,7 @@ the daily GitHub Action can keep using the system interpreter setup.
 import json
 import os
 import re
+import stat
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -59,9 +60,21 @@ def build_snapshot_index(
     }
 
 
+def _new_file_mode() -> int:
+    """Return the permission bits a normal open() would use under the umask."""
+    current_umask = os.umask(0)
+    os.umask(current_umask)
+    return 0o666 & ~current_umask
+
+
 def write_json_atomic(file_path: Path, payload: Any) -> Path:
     """Write JSON through a temporary file so readers never see a partial file."""
     file_path = Path(file_path)
+    try:
+        previous_mode = stat.S_IMODE(file_path.stat().st_mode)
+    except FileNotFoundError:
+        previous_mode = None
+
     descriptor, temp_name = tempfile.mkstemp(
         dir=str(file_path.parent), prefix=f".{file_path.stem}-", suffix=".tmp"
     )
@@ -70,6 +83,13 @@ def write_json_atomic(file_path: Path, payload: Any) -> Path:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
             json.dump(payload, stream, indent=2, ensure_ascii=False, default=str)
             stream.write("\n")
+        # mkstemp defaults to 0600. Set the final mode before publishing so the
+        # destination is never briefly unreadable and a chmod failure leaves the
+        # previous file untouched.
+        os.chmod(
+            temp_path,
+            previous_mode if previous_mode is not None else _new_file_mode(),
+        )
         os.replace(temp_path, file_path)
     finally:
         # mkstemp created the file; remove it if replace failed or was skipped.

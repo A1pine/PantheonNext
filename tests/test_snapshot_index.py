@@ -1,6 +1,7 @@
 """Unit tests for snapshot_index.py."""
 
 import json
+import os
 import re
 import tempfile
 import unittest
@@ -113,6 +114,35 @@ class WriteJsonAtomicTests(unittest.TestCase):
         self.assertEqual(
             [path.name for path in self.directory.glob(".*.tmp")], []
         )
+
+    @unittest.skipIf(os.name == "nt", "POSIX permission bits are unavailable")
+    def test_new_file_is_world_readable(self):
+        target = self.directory / "payload.json"
+
+        snapshot_index.write_json_atomic(target, {"value": 1})
+
+        self.assertEqual(os.stat(target).st_mode & 0o777, 0o644)
+
+    @unittest.skipIf(os.name == "nt", "POSIX permission bits are unavailable")
+    def test_new_file_honors_umask(self):
+        target = self.directory / "payload.json"
+        previous_umask = os.umask(0o077)
+        try:
+            snapshot_index.write_json_atomic(target, {"value": 1})
+        finally:
+            os.umask(previous_umask)
+
+        self.assertEqual(os.stat(target).st_mode & 0o777, 0o600)
+
+    @unittest.skipIf(os.name == "nt", "POSIX permission bits are unavailable")
+    def test_existing_permissions_are_preserved(self):
+        target = self.directory / "payload.json"
+        target.write_text("{}", encoding="utf-8")
+        os.chmod(target, 0o640)
+
+        snapshot_index.write_json_atomic(target, {"value": 1})
+
+        self.assertEqual(os.stat(target).st_mode & 0o777, 0o640)
 
     def test_failed_replace_preserves_previous_file(self):
         target = self.directory / "payload.json"
