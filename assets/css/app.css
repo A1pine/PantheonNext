@@ -1297,11 +1297,23 @@ main:focus {
   color: var(--muted);
 }
 
+.rank-card-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+
 .rank-card-name {
   display: block;
-  margin: 4px 0 10px;
+  margin: 0;
   font-size: 15px;
   overflow-wrap: anywhere;
+}
+
+.rank-card-title .pick-mark {
+  margin-left: 0;
 }
 
 .rank-card-metrics {
@@ -1483,6 +1495,101 @@ dialog::backdrop {
 .detail-meta a:hover {
   color: var(--ink);
   border-bottom-color: var(--accent);
+}
+
+.pick-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pick-copy {
+  margin: 0;
+  max-width: 620px;
+}
+
+.pick-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+
+.pick-text {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.pick-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pick-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pick-button.is-picked:disabled {
+  opacity: 1;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.pick-link {
+  font-size: 12px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.pick-link:hover {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.pick-status {
+  min-height: 1em;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.pick-note {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pick-note a {
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.pick-note a:hover {
+  border-bottom-color: var(--accent);
+}
+
+.pick-mark {
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  white-space: nowrap;
 }
 
 .detail-grid {
@@ -2121,6 +2228,25 @@ dialog::backdrop {
 
   .detail-meta {
     gap: 8px 14px;
+  }
+
+  .pick-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .pick-side {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .pick-actions {
+    justify-content: flex-start;
+  }
+
+  .pick-status {
+    text-align: left;
   }
 
   .metric-grid {

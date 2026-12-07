@@ -29,6 +29,7 @@ import {
   setDocumentTitle,
   setSnapshotChip,
 } from "../ui.mjs";
+import { voteMatches, voteStore } from "../vote.mjs";
 
 const PAGE_SIZE = 25;
 const selectionsByCategory = new Map();
@@ -99,7 +100,13 @@ function compareCheckbox(row, selected, onToggle, prefix = "row", visibleLabel =
   );
 }
 
-function tableRow(row, { category, selected, onToggle, previousDate }) {
+function pickMark(row, category, todayVote) {
+  return voteMatches(todayVote, category, row.name)
+    ? el("span", { class: "pick-mark", text: "Your pick" })
+    : null;
+}
+
+function tableRow(row, { category, selected, onToggle, previousDate, todayVote }) {
   const deltaTitle = row.inPrevious
     ? `Since ${formatDateKey(previousDate)}`
     : previousDate
@@ -131,7 +138,12 @@ function tableRow(row, { category, selected, onToggle, previousDate }) {
       compareCheckbox(row, selected, onToggle, "table")
     ),
     el("td", { class: "rank-cell num", text: rank }),
-    el("td", { class: "project-cell" }, repoLink(row, category)),
+    el(
+      "td",
+      { class: "project-cell" },
+      repoLink(row, category),
+      pickMark(row, category, todayVote)
+    ),
     el("td", {}, languageCell(row)),
     el("td", { class: "num" }, heatCell(row)),
     el("td", { class: "num", title: deltaTitle }, deltaSpan(row.delta?.stars ?? null)),
@@ -141,7 +153,7 @@ function tableRow(row, { category, selected, onToggle, previousDate }) {
   );
 }
 
-function cardItem(row, { category, selected, onToggle, previousDate }) {
+function cardItem(row, { category, selected, onToggle, previousDate, todayVote }) {
   const deltaTitle = row.inPrevious
     ? `Since ${formatDateKey(previousDate)}`
     : previousDate
@@ -166,7 +178,12 @@ function cardItem(row, { category, selected, onToggle, previousDate }) {
       }),
       row.heat ? el("span", { class: "mono", text: formatScore(row.heat.total) }) : null
     ),
-    repoLink(row, category, "rank-card-name"),
+    el(
+      "div",
+      { class: "rank-card-title" },
+      repoLink(row, category, "rank-card-name"),
+      pickMark(row, category, todayVote)
+    ),
     el(
       "div",
       { class: "rank-card-metrics" },
@@ -297,6 +314,7 @@ export async function render(root, { category, state, client, signal }) {
   const gapDays = bundle.previousDate
     ? daysBetweenKeys(bundle.previousDate, bundle.date)
     : null;
+  const todayVote = voteStore.getToday();
   let selected = selectionsByCategory.get(category);
   if (!selected) {
     selected = new Map();
@@ -525,6 +543,7 @@ export async function render(root, { category, state, client, signal }) {
       selected,
       onToggle: toggleSelection,
       previousDate: bundle.previousDate,
+      todayVote,
     };
 
     tbody.replaceChildren(
