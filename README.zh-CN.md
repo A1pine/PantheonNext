@@ -4,6 +4,10 @@
 </div>
 
 <div align="center">
+<strong>PantheonNext 是基于 MIT 协议的 <a href="https://github.com/cadslab/Pantheon">Pantheon</a> 扩展</strong>
+</div>
+
+<div align="center">
 <strong>钻研进化·灵智破迷</strong>
 
 

@@ -9,6 +9,7 @@
 </div>
 <div align="center">
   <img src="./assets/pantheon.png" alt="PantheonNext Banner" width="100%">
+  <p><strong>An MIT-licensed extension of Pantheon for automated research.</strong></p>
   <p>✨ Wisdom Unlocks the Path · Automated Research ✨</p>
   <p>
     <a href="#license"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
@@ -19,9 +20,15 @@
 
 ## Project Overview
 
-PantheonNext is an open-source automated research tool designed for researchers and knowledge explorers, with a core mission to **break down information barriers, simplify research workflows, and enhance the efficiency of knowledge mining**.
+PantheonNext is an **MIT-licensed extension of [Pantheon](https://github.com/cadslab/Pantheon)**, the open-source automated research observatory originally created by CADS Lab. It keeps the upstream MIT license and attribution while extending the project with a rebuilt static frontend, bilingual English/Chinese interface, manifest-first data discovery, a local daily pick, and additional deployment options.
+
+The extension is designed for researchers and knowledge explorers, with a core mission to **break down information barriers, simplify research workflows, and enhance the efficiency of knowledge mining**.
 
 In traditional research models, researchers often spend enormous amounts of time sifting through massive volumes of literature/data, conducting repetitive validations, and engaging in inefficient trial-and-error processes. PantheonNext aims to build an intelligent capability that is "non-physical yet logically refined" — leveraging automation and intelligent technologies to free researchers from tedious information processing, allowing them to focus on the exploration and breakthrough of core issues.
+
+### Relationship to Pantheon
+
+PantheonNext is maintained independently as an extension of Pantheon, not as a replacement for the upstream project. The original Pantheon codebase, scoring concept, and MIT license remain the foundation; PantheonNext adds the frontend and data-contract work described in this repository. Upstream: [cadslab/Pantheon](https://github.com/cadslab/Pantheon).
 
 ## Core Advantages
 
@@ -110,7 +117,7 @@ volume={3},url={https://ojs.apspublisher.com/index.php/jaet/article/view/1559}, 
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details. Under the MIT License, you are free to use, modify, distribute, and commercially exploit the code, as long as the original license statement is retained.
+PantheonNext is an **MIT-licensed extension of Pantheon**. It is distributed under the MIT License inherited from the upstream project — see the [LICENSE](LICENSE) file for details. The original copyright and license notices are retained. Under the MIT License, you are free to use, modify, distribute, and commercially exploit the code, as long as the original license statement is retained.
 
 ## Contributing
 
@@ -127,9 +134,10 @@ node --test tests/frontend/*.test.mjs
 
 ## Contact & Support
 
-- **Project Maintainer**: CADS Lab
-- **Issue Tracking**: Report bugs or propose feature requests via [GitHub Issues](https://github.com/A1pine/PantheonNext/issues)
+- **PantheonNext maintainer**: A1pine (independent extension)
+- **Upstream project**: CADS Lab — [cadslab/Pantheon](https://github.com/cadslab/Pantheon)
+- **Issue Tracking**: Report PantheonNext bugs or propose feature requests via [GitHub Issues](https://github.com/A1pine/PantheonNext/issues)
 
 ## Acknowledgements
 
-We would like to thank all contributors and open-source projects that have inspired PantheonNext's development. This project is built on the spirit of open collaboration, and we are grateful for the support of the global research and developer community.
+We would like to thank CADS Lab and the original Pantheon contributors, whose MIT-licensed work forms the foundation of this extension. We also thank all contributors and open-source projects that have inspired PantheonNext's development. This project is built on the spirit of open collaboration, and we are grateful for the support of the global research and developer community.
