@@ -28,6 +28,15 @@
     Consolas, "Liberation Mono", monospace;
 }
 
+html[lang="zh-CN"] .rank-table th,
+html[lang="zh-CN"] .metric-label,
+html[lang="zh-CN"] .kpi-label,
+html[lang="zh-CN"] .signal-label,
+html[lang="zh-CN"] .eyebrow {
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
 [data-theme="dark"] {
   color-scheme: dark;
   --canvas: #0f1216;
@@ -229,6 +238,25 @@ main:focus {
   letter-spacing: 0.04em;
   color: var(--muted);
   white-space: nowrap;
+}
+
+.lang-button {
+  min-width: 32px;
+  height: 36px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lang-button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
 .icon-button {
@@ -2472,29 +2500,40 @@ body:has(.compare-tray:not([hidden])) main {
 }
 
 @media (max-width: 360px) {
+  :root {
+    --gutter: 16px;
+  }
+
   .header-inner {
-    gap: 8px;
+    gap: 6px;
   }
 
   .wordmark-name {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .primary-nav {
-    gap: 9px;
+    gap: 6px;
   }
 
   .primary-nav a {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .header-actions {
-    gap: 2px;
+    gap: 1px;
+  }
+
+  .lang-button {
+    min-width: 26px;
+    height: 28px;
+    padding: 0 4px;
+    font-size: 11px;
   }
 
   .icon-button {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
   }
 
   .header-actions a.icon-button {

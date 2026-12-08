@@ -78,27 +78,48 @@ export function parseDateKey(key) {
   return date;
 }
 
-const dateKeyFormatter = new Intl.DateTimeFormat("en-GB", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const dateKeyFormatters = new Map();
+const dateTimeFormatters = new Map();
 
-export function formatDateKey(key) {
-  const date = parseDateKey(key);
-  return date === null ? "—" : dateKeyFormatter.format(date);
+function dateKeyFormatter(locale) {
+  const key = locale === "zh" ? "zh-CN" : "en-GB";
+  if (!dateKeyFormatters.has(key)) {
+    dateKeyFormatters.set(
+      key,
+      new Intl.DateTimeFormat(key, {
+        day: locale === "zh" ? "numeric" : "2-digit",
+        month: locale === "zh" ? "long" : "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    );
+  }
+  return dateKeyFormatters.get(key);
 }
 
-const dateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-  timeZone: "UTC",
-});
+function dateTimeFormatter(locale) {
+  const key = locale === "zh" ? "zh-CN" : "en-GB";
+  if (!dateTimeFormatters.has(key)) {
+    dateTimeFormatters.set(
+      key,
+      new Intl.DateTimeFormat(key, {
+        day: locale === "zh" ? "numeric" : "2-digit",
+        month: locale === "zh" ? "long" : "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "UTC",
+      })
+    );
+  }
+  return dateTimeFormatters.get(key);
+}
+
+export function formatDateKey(key, locale = "en") {
+  const date = parseDateKey(key);
+  return date === null ? "—" : dateKeyFormatter(locale).format(date);
+}
 
 function hasValidCalendarPrefix(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
@@ -106,13 +127,15 @@ function hasValidCalendarPrefix(value) {
   return parseDateKey(`${match[1]}${match[2]}${match[3]}`) !== null;
 }
 
-export function formatDateTimeUtc(value) {
+export function formatDateTimeUtc(value, locale = "en") {
   if (typeof value !== "string" || !hasValidCalendarPrefix(value)) {
-    return "Unknown";
+    return locale === "zh" ? "未知" : "Unknown";
   }
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unknown";
-  return `${dateTimeFormatter.format(date)} UTC`;
+  if (Number.isNaN(date.getTime())) {
+    return locale === "zh" ? "未知" : "Unknown";
+  }
+  return `${dateTimeFormatter(locale).format(date)} UTC`;
 }
 
 export function todayKey(now = new Date()) {
@@ -140,27 +163,33 @@ export function shiftDateKey(key, offset) {
   return `${year}${month}${day}`;
 }
 
-export function formatAgeDays(days) {
+export function formatAgeDays(days, locale = "en") {
   const number = toNumber(days);
   if (number === null) return "—";
+  if (locale === "zh") {
+    if (number <= 0) return "今天";
+    return `${Math.round(number)} 天`;
+  }
   if (number <= 0) return "today";
   if (number === 1) return "1 day old";
   return `${Math.round(number)} days old`;
 }
 
-export function formatRelative(value, now = Date.now()) {
+export function formatRelative(value, now = Date.now(), locale = "en") {
   if (typeof value !== "string" || !hasValidCalendarPrefix(value)) {
-    return "Unknown";
+    return locale === "zh" ? "未知" : "Unknown";
   }
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unknown";
+  if (Number.isNaN(date.getTime())) {
+    return locale === "zh" ? "未知" : "Unknown";
+  }
 
   const nowMs = now instanceof Date ? now.getTime() : now;
   const deltaMs = date.getTime() - nowMs;
   const future = deltaMs > 0;
   const absolute = Math.abs(deltaMs);
 
-  if (absolute < 60_000) return "just now";
+  if (absolute < 60_000) return locale === "zh" ? "刚刚" : "just now";
 
   let amount;
   let unit;
@@ -181,5 +210,10 @@ export function formatRelative(value, now = Date.now()) {
     unit = "y";
   }
 
+  if (locale === "zh") {
+    const zhUnit =
+      unit === "m" ? "分钟" : unit === "h" ? "小时" : unit === "d" ? "天" : unit === "mo" ? "个月" : "年";
+    return future ? `${amount}${zhUnit}后` : `${amount}${zhUnit}前`;
+  }
   return future ? `in ${amount}${unit}` : `${amount}${unit} ago`;
 }

@@ -5,7 +5,8 @@
  * SVG path with HTML labels, which keeps type legible at every viewport width.
  */
 
-import { formatCompact, formatDateKey } from "./format.mjs";
+import { formatCompact } from "./format.mjs";
+import { localizedDate, t } from "./i18n.mjs";
 import { el, repoHref, svgEl } from "./ui.mjs";
 
 export function renderRankBars(rows, { category, limit = 12 } = {}) {
@@ -26,7 +27,11 @@ export function renderRankBars(rows, { category, limit = 12 } = {}) {
           {
             class: "rank-link",
             href: repoHref(row, category),
-            title: `#${row.heatRank ?? index + 1} · ${row.name} · ${row.heat.total.toFixed(1)} heat`,
+            title: t("#{rank} · {name} · {score} heat", {
+              rank: row.heatRank ?? index + 1,
+              name: row.name,
+              score: row.heat.total.toFixed(1),
+            }),
           },
           el("span", {
             class: "rank-number",
@@ -144,7 +149,7 @@ export function trendFigure(points, { label, valueFormatter = formatCompact } = 
     el(
       "tr",
       {},
-      el("td", { text: formatDateKey(point.date) }),
+      el("td", { text: localizedDate(point.date) }),
       el("td", { text: valueFormatter(point.value) })
     )
   );
@@ -154,14 +159,17 @@ export function trendFigure(points, { label, valueFormatter = formatCompact } = 
     {
       class: "trend",
       role: "group",
-      "aria-label": label || "Trend chart",
+      "aria-label": label || t("Trend chart"),
     },
     el(
       "figcaption",
       { class: "trend-caption" },
-      el("span", { text: label || "Sampled days" }),
+      el("span", { text: label || t("Sampled days") }),
       el("span", {
-        text: `Peak ${valueFormatter(max)} · Low ${valueFormatter(min)}`,
+        text: t("Peak {max} · Low {min}", {
+          max: valueFormatter(max),
+          min: valueFormatter(min),
+        }),
       })
     ),
     el(
@@ -191,20 +199,20 @@ export function trendFigure(points, { label, valueFormatter = formatCompact } = 
       "div",
       { class: "trend-x" },
       ...uniqueLabels.map((point) =>
-        el("span", { text: formatDateKey(point.date) })
+        el("span", { text: localizedDate(point.date) })
       )
     ),
     el(
       "details",
       { class: "trend-data" },
-      el("summary", { text: "View sampled values" }),
+      el("summary", { text: t("View sampled values") }),
       el(
         "table",
         {},
         el(
           "thead",
           {},
-          el("tr", {}, el("th", { text: "Snapshot" }), el("th", { text: label || "Value" }))
+          el("tr", {}, el("th", { text: t("Snapshot") }), el("th", { text: label || t("Value") }))
         ),
         el("tbody", {}, ...dataRows)
       )

@@ -3,7 +3,8 @@
  * than duplicating markup or using innerHTML with data values.
  */
 
-import { formatDateKey, formatSigned } from "./format.mjs";
+import { formatSigned } from "./format.mjs";
+import { categoryLabel, localizedDate, t } from "./i18n.mjs";
 import {
   buildOverviewHash,
   buildRankingsHash,
@@ -88,12 +89,12 @@ export function iconChevron(direction = "right") {
 
 export function categoryTabs(view, category) {
   const items = [
-    ["science", "Science"],
-    ["general", "General"],
+    ["science", categoryLabel("science")],
+    ["general", categoryLabel("general")],
   ];
   return el(
     "nav",
-    { class: "category-tabs", "aria-label": "Category" },
+    { class: "category-tabs", "aria-label": t("Category") },
     ...items.map(([key, label]) =>
       el(
         "a",
@@ -120,7 +121,7 @@ export function setSnapshotChip(date) {
     return;
   }
   chip.hidden = false;
-  chip.textContent = `Snapshot ${formatDateKey(date)}`;
+  chip.textContent = t("Snapshot {date}", { date: localizedDate(date) });
 }
 
 export function setActiveNav(view, category) {
@@ -187,7 +188,7 @@ export function errorBlock({ title, body, onRetry }) {
       el(
         "button",
         { class: "button button-primary", type: "button", onClick: onRetry },
-        "Try again"
+        t("Try again")
       )
     );
   }
@@ -200,14 +201,14 @@ export function errorBlock({ title, body, onRetry }) {
         target: "_blank",
         rel: "noopener noreferrer",
       },
-      "Local setup notes"
+      t("Local setup notes")
     )
   );
 
   return el(
     "section",
     { class: "error-block", role: "alert" },
-    el("p", { class: "eyebrow", text: "Data unavailable" }),
+    el("p", { class: "eyebrow", text: t("Data unavailable") }),
     el("h2", { text: title }),
     el("p", { text: body }),
     actions
@@ -250,7 +251,7 @@ export function languageCell(row) {
       "aria-hidden": "true",
       style: { backgroundColor: row.languageColor || "var(--line-strong)" },
     }),
-    row.language || "Unknown"
+    row.language || t("Unknown")
   );
 }
 
@@ -278,7 +279,7 @@ export function microBar(value, max) {
 
 export function heatCell(row) {
   if (!row.heat || row.heat.total === null || row.heat.total === undefined) {
-    return el("span", { class: "muted", text: "Not scored" });
+    return el("span", { class: "muted", text: t("Not scored") });
   }
   return el(
     "span",

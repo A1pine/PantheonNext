@@ -38,23 +38,31 @@
     <script type="module" src="./assets/js/app.mjs"></script>
   </head>
   <body>
-    <a class="skip-link" href="#main" data-role="skip">Skip to content</a>
+    <a class="skip-link" href="#main" data-role="skip" data-i18n="Skip to content">Skip to content</a>
 
     <header class="site-header">
       <div class="header-inner shell">
-        <a class="wordmark" href="#/overview/science" aria-label="PantheonNext home">
+        <a class="wordmark" href="#/overview/science" aria-label="PantheonNext home" data-i18n-aria="PantheonNext home">
           <span class="wordmark-name">Pantheon<span class="wordmark-next">Next</span></span>
-          <span class="wordmark-sub">Auto research observatory</span>
+          <span class="wordmark-sub" data-i18n="Auto research observatory">Auto research observatory</span>
         </a>
 
-        <nav class="primary-nav" aria-label="Primary">
-          <a href="#/overview/science" data-nav="overview">Overview</a>
-          <a href="#/rankings/science" data-nav="rankings">Rankings</a>
-          <a href="#/method" data-nav="method">Method</a>
+        <nav class="primary-nav" aria-label="Primary" data-i18n-aria="Primary">
+          <a href="#/overview/science" data-nav="overview" data-i18n="Overview">Overview</a>
+          <a href="#/rankings/science" data-nav="rankings" data-i18n="Rankings">Rankings</a>
+          <a href="#/method" data-nav="method" data-i18n="Method">Method</a>
         </nav>
 
         <div class="header-actions">
           <span class="snapshot-chip" data-role="snapshot" hidden></span>
+          <button
+            class="lang-button"
+            type="button"
+            data-role="lang"
+            aria-label="Switch to Chinese"
+          >
+            中
+          </button>
           <button
             class="icon-button"
             type="button"
@@ -76,6 +84,7 @@
             target="_blank"
             rel="noopener noreferrer"
             aria-label="PantheonNext on GitHub"
+            data-i18n-aria="PantheonNext on GitHub"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -91,16 +100,16 @@
 
     <footer class="site-footer">
       <div class="footer-inner shell">
-        <p>
+        <p data-i18n="Daily snapshots from GitHub. Heat is comparative, not a quality score.">
           Daily snapshots from GitHub. Heat is comparative, not a quality
           score.
         </p>
         <p class="footer-links">
-          <a href="#/method">Method</a>
+          <a href="#/method" data-i18n="Method">Method</a>
           <span aria-hidden="true">·</span>
-          <a href="https://github.com/A1pine/PantheonNext" target="_blank" rel="noopener noreferrer">Source</a>
+          <a href="https://github.com/A1pine/PantheonNext" target="_blank" rel="noopener noreferrer" data-i18n="Source">Source</a>
           <span aria-hidden="true">·</span>
-          <a href="https://github.com/A1pine/PantheonNext/issues" target="_blank" rel="noopener noreferrer">Suggest a repository</a>
+          <a href="https://github.com/A1pine/PantheonNext/issues" target="_blank" rel="noopener noreferrer" data-i18n="Suggest a repository">Suggest a repository</a>
           <span aria-hidden="true">·</span>
           <span>MIT</span>
         </p>

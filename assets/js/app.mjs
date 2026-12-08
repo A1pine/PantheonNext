@@ -14,6 +14,12 @@ import * as detailView from "./views/detail.mjs";
 import * as methodView from "./views/method.mjs";
 import { todayKey } from "./format.mjs";
 import {
+  categoryLabel,
+  getLanguage,
+  setLanguage,
+  t,
+} from "./i18n.mjs";
+import {
   VOTE_CHANGE_EVENT,
   VOTE_STORAGE_KEY,
   voteStore,
@@ -22,6 +28,7 @@ import {
 const THEME_KEY = "pantheon-theme";
 const main = document.getElementById("main");
 const themeButton = document.querySelector('[data-role="theme"]');
+const langButton = document.querySelector('[data-role="lang"]');
 const skipLink = document.querySelector('[data-role="skip"]');
 const client = createDataClient();
 
@@ -74,9 +81,44 @@ function syncThemeButton() {
   themeButton.setAttribute("aria-pressed", dark ? "true" : "false");
   themeButton.setAttribute(
     "aria-label",
-    dark ? "Switch to light theme" : "Switch to dark theme"
+    t(dark ? "Switch to light theme" : "Switch to dark theme")
   );
 }
+
+function applyShellTranslations() {
+  document.documentElement.lang = getLanguage() === "zh" ? "zh-CN" : "en";
+  for (const node of document.querySelectorAll("[data-i18n]")) {
+    node.textContent = t(node.dataset.i18n);
+  }
+  for (const node of document.querySelectorAll("[data-i18n-aria]")) {
+    node.setAttribute("aria-label", t(node.dataset.i18nAria));
+  }
+  const description = document.querySelector('meta[name="description"]');
+  if (description) {
+    description.setAttribute(
+      "content",
+      t("PantheonNext tracks the heat and momentum of open-source auto-research projects.")
+    );
+  }
+  syncThemeButton();
+}
+
+function syncLanguageButton() {
+  if (!langButton) return;
+  const chinese = getLanguage() === "zh";
+  langButton.textContent = chinese ? "EN" : "中";
+  langButton.setAttribute(
+    "aria-label",
+    t(chinese ? "Switch to English" : "Switch to Chinese")
+  );
+}
+
+langButton?.addEventListener("click", () => {
+  setLanguage(getLanguage() === "zh" ? "en" : "zh");
+  applyShellTranslations();
+  syncLanguageButton();
+  render();
+});
 
 function applyTheme(theme, persist) {
   document.documentElement.dataset.theme = theme;
@@ -107,17 +149,17 @@ try {
   // matchMedia is optional; the inline boot script already picked a theme.
 }
 
-function categoryLabel(category) {
-  return category === "general" ? "General" : "Science";
-}
-
 function routeTitle(route) {
-  if (route.view === "method") return "Method";
+  if (route.view === "method") return t("Method");
   if (route.view === "repo") return `${route.owner}/${route.name}`;
   if (route.view === "rankings") {
-    return `Rankings · ${categoryLabel(route.category)}`;
+    return t("Rankings · {category}", {
+      category: categoryLabel(route.category),
+    });
   }
-  return `Overview · ${categoryLabel(route.category)}`;
+  return t("Overview · {category}", {
+    category: categoryLabel(route.category),
+  });
 }
 
 function placeholder(route) {
@@ -125,10 +167,13 @@ function placeholder(route) {
     "section",
     { class: "page-head" },
     el("p", { class: "eyebrow", text: "PantheonNext" }),
-    el("h1", { class: "page-title" }, "This view is being assembled."),
+    el("h1", { class: "page-title" }, t("This view is being assembled.")),
     el("p", {
       class: "page-lede",
-      text: `The ${route.view} view is not wired yet. The editorial shell and the data layer are in place.`,
+      text: t(
+        "The {view} view is not wired yet. The editorial shell and the data layer are in place.",
+        { view: route.view }
+      ),
     })
   );
 }
@@ -137,10 +182,14 @@ function showError(error) {
   const missing = error?.code === "missing";
   main.replaceChildren(
     errorBlock({
-      title: missing ? "No snapshot is available" : "The snapshot could not be loaded",
-      body: missing
-        ? `${error.message} Serve the project over HTTP and check that status/ contains a recent snapshot.`
-        : `${error.message} Check that the site is served over HTTP and that the snapshot and score files are present.`,
+      title: t(
+        missing ? "No snapshot is available" : "The snapshot could not be loaded"
+      ),
+      body: t(
+        missing
+          ? "Serve the project over HTTP and check that status/ contains a recent snapshot."
+          : "Check that the site is served over HTTP and that the snapshot and score files are present."
+      ),
       onRetry: () => {
         client.refresh();
         render();
@@ -215,6 +264,8 @@ if (!window.location.hash) {
 }
 
 window.addEventListener("hashchange", render);
-syncThemeButton();
+setLanguage(getLanguage());
+applyShellTranslations();
+syncLanguageButton();
 scheduleVoteRollover();
 render();
