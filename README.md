@@ -31,6 +31,7 @@ In traditional research models, researchers often spend enormous amounts of time
 | Fast comparison          | Search, language filters, sortable rankings, a two-repository compare dialog and per-repository detail pages |
 | Honest data states       | Snapshot dates, score-date mismatches, missing baselines and stale data are named instead of hidden          |
 | Local-first daily pick   | One private “today's pick” per browser per day; stored in localStorage and never mixed into rankings         |
+| Bilingual interface      | English and Simplified Chinese, with localized dates, relative times, empty states and document titles       |
 | Static, dependency-free  | No frontend build, no chart library, no CDN; deployable directly on GitHub Pages                             |
 | Open methodology         | The score lives in `score.py`; every input snapshot and calculated score is committed to the repository      |
 
@@ -38,7 +39,7 @@ In traditional research models, researchers often spend enormous amounts of time
 
 ### Visit the dashboard
 
-Open [https://blog.xuningtan.com/PantheonNext/](https://blog.xuningtan.com/PantheonNext/) in a modern browser. No account or upload is required.
+Open [https://blog.xuningtan.com/PantheonNext/](https://blog.xuningtan.com/PantheonNext/) in a modern browser. No account or upload is required. The interface follows the browser language (Chinese browsers open in 中文) and includes an EN/中 switch in the header; the choice is stored in this browser.
 
 - `#/overview/science` — current leaders, movers, star history and recently created projects
 - `#/rankings/science` — search, filter, sort and compare repositories
