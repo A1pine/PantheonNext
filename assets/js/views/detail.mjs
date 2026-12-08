@@ -8,16 +8,20 @@ import {
 } from "../metrics.mjs";
 import {
   daysBetweenKeys,
-  formatAgeDays,
   formatCompact,
   formatCount,
-  formatDateKey,
-  formatDateTimeUtc,
-  formatRelative,
   formatScore,
   formatSigned,
   todayKey,
 } from "../format.mjs";
+import {
+  categoryLabel,
+  localizedAge,
+  localizedDate,
+  localizedDateTime,
+  localizedRelative,
+  t,
+} from "../i18n.mjs";
 import { compositionBar, trendFigure } from "../charts.mjs";
 import { VOTE_CHANGE_EVENT, voteMatches, voteStore } from "../vote.mjs";
 import {
@@ -63,10 +67,6 @@ const ACTIVITY_WINDOW_LABELS = [
   "Last fork",
 ];
 
-function categoryLabel(category) {
-  return category === "general" ? "General" : "Science";
-}
-
 export function skeleton() {
   return detailSkeleton();
 }
@@ -75,7 +75,7 @@ function backLink(category) {
   return el(
     "a",
     { class: "back-link", href: buildRankingsHash(category) },
-    "← All projects"
+    t("← All projects")
   );
 }
 
@@ -83,10 +83,12 @@ function pickBar(category, row, signal) {
   const copy = el(
     "div",
     { class: "pick-copy" },
-    el("p", { class: "pick-eyebrow", text: "Today's pick" }),
+    el("p", { class: "pick-eyebrow", text: t("Today's pick") }),
     el("p", {
       class: "pick-text",
-      text: "One private pick per local day, stored only in this browser. It does not affect heat or rankings.",
+      text: t(
+        "One private pick per local day, stored only in this browser. It does not affect heat or rankings."
+      ),
     })
   );
   const actions = el("div", { class: "pick-actions" });
@@ -109,10 +111,10 @@ function pickBar(category, row, signal) {
             disabled: true,
             "aria-pressed": "true",
           },
-          "✓ Your pick today"
+          t("✓ Your pick today")
         )
       );
-      status.textContent = "Saved for today.";
+      status.textContent = t("Saved for today.");
     } else if (vote) {
       const [owner, ...rest] = vote.repo.split("/");
       const name = rest.join("/") || vote.repo;
@@ -120,7 +122,7 @@ function pickBar(category, row, signal) {
         el(
           "button",
           { class: "button pick-button", type: "button", disabled: true },
-          "Already picked today"
+          t("Already picked today")
         ),
         el(
           "a",
@@ -128,7 +130,7 @@ function pickBar(category, row, signal) {
             class: "pick-link",
             href: buildRepoHash(vote.category, owner, name),
           },
-          "See today's pick →"
+          t("See today's pick →")
         )
       );
     } else {
@@ -141,14 +143,15 @@ function pickBar(category, row, signal) {
             onClick: async () => {
               const result = await voteStore.vote(category, row.name);
               if (!result.ok && result.reason === "storage-unavailable") {
-                status.textContent =
-                  "This browser blocks local storage, so the pick cannot be saved.";
+                status.textContent = t(
+                  "This browser blocks local storage, so the pick cannot be saved."
+                );
                 return;
               }
               draw();
             },
           },
-          "Make today's pick"
+          t("Make today's pick")
         )
       );
     }
@@ -178,7 +181,10 @@ function metricCard(definition, row, previousDate) {
           "div",
           { class: "metric-delta" },
           deltaSpan(delta),
-          el("span", { class: "muted", text: ` vs ${formatDateKey(previousDate)}` })
+          el("span", {
+            class: "muted",
+            text: t(" vs {date}", { date: localizedDate(previousDate) }),
+          })
         )
       : null;
 
@@ -189,7 +195,7 @@ function metricCard(definition, row, previousDate) {
       class: "metric-value",
       text: value === null || value === undefined ? "—" : formatCount(value),
     }),
-    el("div", { class: "metric-label", text: label }),
+    el("div", { class: "metric-label", text: t(label) }),
     deltaElement
   );
 }
@@ -201,15 +207,15 @@ function activityList(row) {
     const time = value
       ? el(
           "time",
-          { datetime: value, title: formatDateTimeUtc(value) },
-          formatRelative(value)
+          { datetime: value, title: localizedDateTime(value) },
+          localizedRelative(value)
         )
       : "—";
     list.append(
       el(
         "li",
         { class: "activity-item" },
-        el("span", { class: "activity-label", text: label }),
+        el("span", { class: "activity-label", text: t(label) }),
         el("span", { class: "activity-time" }, time)
       )
     );
@@ -221,9 +227,11 @@ function compositionSection(row) {
   const score = row.history?.score_components;
   if (!score) {
     return emptyBlock({
-      label: "Breakdown unavailable",
-      title: "The score components are missing for this snapshot",
-      body: "The heat summary may exist without a score-history row for the same date.",
+      label: t("Breakdown unavailable"),
+      title: t("The score components are missing for this snapshot"),
+      body: t(
+        "The heat summary may exist without a score-history row for the same date."
+      ),
     });
   }
 
@@ -234,24 +242,24 @@ function compositionSection(row) {
   const list = el(
     "ul",
     { class: "composition" },
-    compositionBar("Time activity", timeAverage, {
-      meta: `${formatScore(timeAverage)} · weight 40%`,
+    compositionBar(t("Time activity"), timeAverage, {
+      meta: `${formatScore(timeAverage)} · ${t("weight 40%")}`,
     }),
-    compositionBar("Developer activity", score.developer_activity_score, {
-      meta: `${formatScore(score.developer_activity_score)} · weight 30%`,
+    compositionBar(t("Developer activity"), score.developer_activity_score, {
+      meta: `${formatScore(score.developer_activity_score)} · ${t("weight 30%")}`,
     }),
-    compositionBar("Community activity", score.community_activity_score, {
-      meta: `${formatScore(score.community_activity_score)} · weight 30%`,
+    compositionBar(t("Community activity"), score.community_activity_score, {
+      meta: `${formatScore(score.community_activity_score)} · ${t("weight 30%")}`,
     }),
-    compositionBar("Raw weighted total", score.raw_weighted_total, {
+    compositionBar(t("Raw weighted total"), score.raw_weighted_total, {
       meta: formatScore(score.raw_weighted_total),
     }),
     compositionBar(
-      "After age factor",
+      t("After age factor"),
       score.base_total_after_age_penalty,
       { meta: formatScore(score.base_total_after_age_penalty) }
     ),
-    compositionBar("Age factor", (penalty ?? 1) * 100, {
+    compositionBar(t("Age factor"), (penalty ?? 1) * 100, {
       meta: penalty === null || penalty === undefined ? "—" : `×${penalty.toFixed(2)}`,
     })
   );
@@ -260,7 +268,11 @@ function compositionSection(row) {
     el(
       "tr",
       {},
-      el("td", { text: ACTIVITY_WINDOW_LABELS[index] || `Window ${index + 1}` }),
+      el("td", {
+        text: ACTIVITY_WINDOW_LABELS[index]
+          ? t(ACTIVITY_WINDOW_LABELS[index])
+          : t("Window {index}", { index: index + 1 }),
+      }),
       el("td", { text: formatScore(value) })
     )
   );
@@ -273,14 +285,14 @@ function compositionSection(row) {
       ? el(
           "details",
           { class: "trend-data" },
-          el("summary", { text: "Activity windows" }),
+          el("summary", { text: t("Activity windows") }),
           el(
             "table",
             {},
             el(
               "thead",
               {},
-              el("tr", {}, el("th", { text: "Window" }), el("th", { text: "Score" }))
+              el("tr", {}, el("th", { text: t("Window") }), el("th", { text: t("Score") }))
             ),
             el("tbody", {}, ...windowRows)
           )
@@ -295,17 +307,21 @@ function incrementsSection(row, previousError) {
 
   if (previousError) {
     return emptyBlock({
-      label: "History unavailable",
-      title: "The earlier snapshot could not be read",
-      body: "Recorded increments are hidden until the earlier snapshot is readable again.",
+      label: t("History unavailable"),
+      title: t("The earlier snapshot could not be read"),
+      body: t(
+        "Recorded increments are hidden until the earlier snapshot is readable again."
+      ),
     });
   }
 
   if (!increments) {
     return emptyBlock({
-      label: "History unavailable",
-      title: "No score-history row for this snapshot",
-      body: "The heat summary can exist without a matching history row. Increments and component details stay unavailable until score.py writes one for this date.",
+      label: t("History unavailable"),
+      title: t("No score-history row for this snapshot"),
+      body: t(
+        "The heat summary can exist without a matching history row. Increments and component details stay unavailable until score.py writes one for this date."
+      ),
     });
   }
 
@@ -314,9 +330,11 @@ function incrementsSection(row, previousError) {
   );
   if (!hasAnyValue) {
     return emptyBlock({
-      label: "No comparable windows",
-      title: "No increments were recorded",
-      body: "The history row exists, but no earlier snapshot matched the required 1-, 3- or 7-day offsets. Gaps in the snapshot history also produce this state.",
+      label: t("No comparable windows"),
+      title: t("No increments were recorded"),
+      body: t(
+        "The history row exists, but no earlier snapshot matched the required 1-, 3- or 7-day offsets. Gaps in the snapshot history also produce this state."
+      ),
     });
   }
 
@@ -337,10 +355,10 @@ function incrementsSection(row, previousError) {
       el(
         "tr",
         {},
-        el("th", { text: "Metric" }),
-        el("th", { text: "1 day" }),
-        el("th", { text: "3 days" }),
-        el("th", { text: "7 days" })
+        el("th", { text: t("Metric") }),
+        el("th", { text: t("1 day") }),
+        el("th", { text: t("3 days") }),
+        el("th", { text: t("7 days") })
       )
     ),
     el(
@@ -350,7 +368,7 @@ function incrementsSection(row, previousError) {
         el(
           "tr",
           {},
-          el("td", { text: label }),
+          el("td", { text: t(label) }),
           ...["inc_1d", "inc_3d", "inc_7d"].map((window) =>
             el("td", {
               text:
@@ -393,13 +411,24 @@ export async function render(root, { category, owner, name, client, signal }) {
       el(
         "section",
         { class: "error-block", role: "alert" },
-        el("p", { class: "eyebrow", text: `${categoryLabel(category)} · repository` }),
+        el("p", {
+          class: "eyebrow",
+          text: t("{category} · repository", {
+            category: categoryLabel(category),
+          }),
+        }),
         el("h2", {}, `${owner}/${name}`),
         el("p", {
-          text: "This repository is not present in the latest snapshot. It may have been removed from the watchlist or the snapshot may not include it yet.",
+          text: t(
+            "This repository is not present in the latest snapshot. It may have been removed from the watchlist or the snapshot may not include it yet."
+          ),
         }),
         el("div", { class: "error-actions" },
-          el("a", { class: "button", href: buildRankingsHash(category) }, "Back to rankings")
+          el(
+            "a",
+            { class: "button", href: buildRankingsHash(category) },
+            t("Back to rankings")
+          )
         )
       )
     );
@@ -408,7 +437,7 @@ export async function render(root, { category, owner, name, client, signal }) {
 
   const ageDays = Math.max(0, daysBetweenKeys(bundle.date, todayKey()) ?? 0);
   const createdDate = row.createdAt
-    ? formatDateKey(row.createdAt.slice(0, 10).replace(/-/g, ""))
+    ? localizedDate(row.createdAt.slice(0, 10).replace(/-/g, ""))
     : "—";
   const agePenalty = row.heat?.agePenalty ?? row.history?.age_penalty;
   const periods = [
@@ -418,7 +447,7 @@ export async function render(root, { category, owner, name, client, signal }) {
   ];
   const trendPoints = buildRepoSeries(bundle.series, row.key, "stars");
   const trend = trendFigure(trendPoints, {
-    label: `Stars · ${row.name}`,
+    label: t("Stars · {name}", { name: row.name }),
   });
   const heatMismatch =
     bundle.heatDate && bundle.heatDate !== bundle.date ? bundle.heatDate : null;
@@ -427,26 +456,34 @@ export async function render(root, { category, owner, name, client, signal }) {
   if (ageDays > 2) {
     notices.push(
       notice(
-        el("strong", { text: "Snapshot is stale. " }),
-        `The newest file is ${formatAgeDays(ageDays)}; the daily update may have stalled.`
+        el("strong", { text: t("Snapshot is stale. ") }),
+        t("The newest file is {age}; the daily update may have stalled.", {
+          age: localizedAge(ageDays),
+        })
       )
     );
   }
   if (bundle.previousError) {
     notices.push(
       notice(
-        el("strong", { text: "Earlier snapshot unavailable. " }),
-        "Changes since the previous snapshot are hidden; the current metrics and heat remain visible."
+        el("strong", { text: t("Earlier snapshot unavailable. ") }),
+        t(
+          "Changes since the previous snapshot are hidden; the current metrics and heat remain visible."
+        )
       )
     );
   }
   if (heatMismatch) {
     notices.push(
       notice(
-        el("strong", { text: "Scores and snapshot differ. " }),
-        `Heat is from ${formatDateKey(heatMismatch)} while this snapshot is from ${formatDateKey(
-          bundle.date
-        )}. Unavailable scores are shown as missing.`
+        el("strong", { text: t("Scores and snapshot differ. ") }),
+        t(
+          "Heat is from {scoreDate} while this snapshot is from {snapshotDate}. Unavailable scores are shown as missing.",
+          {
+            scoreDate: localizedDate(heatMismatch),
+            snapshotDate: localizedDate(bundle.date),
+          }
+        )
       )
     );
   }
@@ -454,7 +491,12 @@ export async function render(root, { category, owner, name, client, signal }) {
   const head = el(
     "header",
     { class: "detail-head" },
-    el("p", { class: "eyebrow", text: `${categoryLabel(category)} · repository` }),
+    el("p", {
+      class: "eyebrow",
+      text: t("{category} · repository", {
+        category: categoryLabel(category),
+      }),
+    }),
     el(
       "h1",
       { class: "detail-title" },
@@ -465,21 +507,30 @@ export async function render(root, { category, owner, name, client, signal }) {
       "div",
       { class: "detail-meta" },
       languageCell(row),
-      el("span", { class: "mono", text: `Created ${createdDate}` }),
+      el("span", {
+        class: "mono",
+        text: t("Created {date}", { date: createdDate }),
+      }),
       el("span", {
         class: "mono",
         text:
           row.heatRank === null
-            ? "Not scored"
-            : `Heat rank #${row.heatRank} of ${
-                rows.filter((candidate) => candidate.heatRank !== null).length
-              }`,
+            ? t("Not scored")
+            : t("Heat rank #{rank} of {total}", {
+                rank: row.heatRank,
+                total: rows.filter(
+                  (candidate) => candidate.heatRank !== null
+                ).length,
+              }),
       }),
       el("span", {
         class: "mono",
-        text: agePenalty === null || agePenalty === undefined
-          ? "Age factor —"
-          : `Age factor ×${agePenalty.toFixed(2)}`,
+        text:
+          agePenalty === null || agePenalty === undefined
+            ? t("Age factor —")
+            : t("Age factor ×{factor}", {
+                factor: agePenalty.toFixed(2),
+              }),
       }),
       el(
         "a",
@@ -489,13 +540,16 @@ export async function render(root, { category, owner, name, client, signal }) {
           target: "_blank",
           rel: "noopener noreferrer",
         },
-        "View on GitHub",
+        t("View on GitHub"),
         iconExternal()
       )
     ),
     el("p", {
       class: "snapshot-line",
-      text: `Snapshot ${formatDateKey(bundle.date)} · ${formatAgeDays(ageDays)}`,
+      text: t("Snapshot {date} · {age}", {
+        date: localizedDate(bundle.date),
+        age: localizedAge(ageDays),
+      }),
     })
   );
 
@@ -512,8 +566,10 @@ export async function render(root, { category, owner, name, client, signal }) {
       el(
         "span",
         { class: "heat-score-label" },
-        "Total heat / 100",
-        row.heatRank === null ? null : ` · rank #${row.heatRank}`
+        t("Total heat / 100"),
+        row.heatRank === null
+          ? null
+          : t(" · rank #{rank}", { rank: row.heatRank })
       )
     ),
     el(
@@ -524,7 +580,7 @@ export async function render(root, { category, owner, name, client, signal }) {
           "div",
           {},
           el("div", { class: "period-value", text: formatScore(value) }),
-          el("div", { class: "period-label", text: label })
+          el("div", { class: "period-label", text: t(label) })
         )
       )
     ),
@@ -532,8 +588,12 @@ export async function render(root, { category, owner, name, client, signal }) {
       class: "panel-foot",
       text:
         row.heat?.total === null || row.heat?.total === undefined
-          ? "No heat score exists for this snapshot, so period values and the fallback are unavailable."
-          : "Period scores use recorded 1-, 3- and 7-day increments where a matching snapshot exists; otherwise they use 50% of the age-adjusted base score.",
+          ? t(
+              "No heat score exists for this snapshot, so period values and the fallback are unavailable."
+            )
+          : t(
+              "Period scores use recorded 1-, 3- and 7-day increments where a matching snapshot exists; otherwise they use 50% of the age-adjusted base score."
+            ),
     })
   );
 
@@ -553,12 +613,14 @@ export async function render(root, { category, owner, name, client, signal }) {
       "section",
       { class: "detail-section" },
       sectionHead(
-        "Observed metrics",
+        t("Observed metrics"),
         bundle.previousDate
-          ? `Changes since ${formatDateKey(bundle.previousDate)}`
+          ? t("Changes since {date}", {
+              date: localizedDate(bundle.previousDate),
+            })
           : bundle.previousError
-            ? "History unavailable"
-            : "No earlier snapshot"
+            ? t("History unavailable")
+            : t("No earlier snapshot")
       ),
       metrics
     ),
@@ -566,25 +628,29 @@ export async function render(root, { category, owner, name, client, signal }) {
       "section",
       { class: "detail-section" },
       sectionHead(
-        "Stars over time",
+        t("Stars over time"),
         trend
-          ? `${trendPoints.length} snapshots`
+          ? t("{count} snapshots", { count: trendPoints.length })
           : bundle.previousError
-            ? "History unavailable"
-            : "First snapshot"
+            ? t("History unavailable")
+            : t("First snapshot")
       ),
       trend ||
         emptyBlock(
           bundle.previousError
             ? {
-                label: "History unavailable",
-                title: "The earlier snapshot could not be read",
-                body: "No line is drawn from one point. The chart returns when earlier snapshots are readable again.",
+                label: t("History unavailable"),
+                title: t("The earlier snapshot could not be read"),
+                body: t(
+                  "No line is drawn from one point. The chart returns when earlier snapshots are readable again."
+                ),
               }
             : {
-                label: "Building history",
-                title: "The trend starts with the next snapshot",
-                body: "Each daily file adds one point to this repository's star history.",
+                label: t("Building history"),
+                title: t("The trend starts with the next snapshot"),
+                body: t(
+                  "Each daily file adds one point to this repository's star history."
+                ),
               }
         )
     )
@@ -596,24 +662,27 @@ export async function render(root, { category, owner, name, client, signal }) {
     el(
       "section",
       { class: "detail-section" },
-      sectionHead("Score composition", "Before heat blending"),
+      sectionHead(t("Score composition"), t("Before heat blending")),
       compositionSection(row),
       el(
         "p",
         { class: "panel-foot" },
-        el("a", { href: "#/method" }, "How the heat index works →")
+        el("a", { href: "#/method" }, t("How the heat index works →"))
       )
     ),
     el(
       "section",
       { class: "detail-section" },
-      sectionHead("Recorded increments", "From the current score calculation"),
+      sectionHead(
+        t("Recorded increments"),
+        t("From the current score calculation")
+      ),
       incrementsSection(row, bundle.previousError)
     ),
     el(
       "section",
       { class: "detail-section" },
-      sectionHead("Activity", "Latest events in the snapshot"),
+      sectionHead(t("Activity"), t("Latest events in the snapshot")),
       activityList(row)
     )
   );
