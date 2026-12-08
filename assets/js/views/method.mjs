@@ -124,6 +124,12 @@ export function render(root) {
           })
         ),
         ...section(
+          "Page state",
+          el("p", {
+            text: "Category, search, sort, filters and page are encoded in the hash URL, so navigation and reloads restore them. The two-repository comparison tray is intentionally session-only: normal navigation keeps the selection, while a full page reload clears it.",
+          })
+        ),
+        ...section(
           "Reading the numbers",
           el("ul", {},
             el("li", { text: "Heat rewards movement, not importance. A small, fast-growing project can outrank a large, quiet one." }),
