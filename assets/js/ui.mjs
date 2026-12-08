@@ -139,7 +139,7 @@ export function setActiveNav(view, category) {
 }
 
 export function setDocumentTitle(title) {
-  document.title = `${title} — Pantheon`;
+  document.title = `${title} — PantheonNext`;
 }
 
 export function scrollToTop() {
@@ -196,7 +196,7 @@ export function errorBlock({ title, body, onRetry }) {
       "a",
       {
         class: "button",
-        href: "https://github.com/cadslab/Pantheon#quick-start",
+        href: "https://github.com/A1pine/PantheonNext#quick-start",
         target: "_blank",
         rel: "noopener noreferrer",
       },

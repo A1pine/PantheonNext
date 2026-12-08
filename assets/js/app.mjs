@@ -124,7 +124,7 @@ function placeholder(route) {
   return el(
     "section",
     { class: "page-head" },
-    el("p", { class: "eyebrow", text: "Pantheon" }),
+    el("p", { class: "eyebrow", text: "PantheonNext" }),
     el("h1", { class: "page-title" }, "This view is being assembled."),
     el("p", {
       class: "page-lede",

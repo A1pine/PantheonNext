@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pantheon — local preview helper
+# PantheonNext — local preview helper
 #
 # Usage:
 #   ./run_local.sh               # serve the dashboard at http://localhost:8000

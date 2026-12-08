@@ -16,7 +16,7 @@ export function render(root) {
     el("h1", { class: "display" }, "How the heat index works."),
     el("p", {
       class: "lede",
-      text: "Pantheon watches a curated list of open-source research projects, captures a daily GitHub snapshot, and turns recent movement into a comparative heat score. It is a reading aid, not a verdict on research quality.",
+      text: "PantheonNext watches a curated list of open-source research projects, captures a daily GitHub snapshot, and turns recent movement into a comparative heat score. It is a reading aid, not a verdict on research quality.",
     })
   );
 
@@ -111,7 +111,7 @@ export function render(root) {
         ...section(
           "Snapshots, gaps and freshness",
           el("p", {
-            text: "The GitHub Action runs daily around 16:00 UTC and keeps eight snapshot files (D-7 through D) so the seven-day window has a baseline. If a run fails, or a repository is missing from an older file, the recorded-increment table shows the gap. The heat window still uses the 50% fallback described above; Pantheon never invents a recorded increment.",
+            text: "The GitHub Action runs daily around 16:00 UTC and keeps eight snapshot files (D-7 through D) so the seven-day window has a baseline. If a run fails, or a repository is missing from an older file, the recorded-increment table shows the gap. The heat window still uses the 50% fallback described above; PantheonNext never invents a recorded increment.",
           }),
           el("p", {
             text: "The interface always names the snapshot date it is showing. A snapshot older than two days is marked as stale. Scores are only merged when their calculated_at date matches the snapshot date; otherwise the repository is shown as unscored and the mismatch is explained.",
@@ -151,7 +151,7 @@ export function render(root) {
               "a",
               {
                 class: "method-link",
-                href: "https://github.com/cadslab/Pantheon",
+                href: "https://github.com/A1pine/PantheonNext",
                 target: "_blank",
                 rel: "noopener noreferrer",
               },
@@ -165,7 +165,7 @@ export function render(root) {
               "a",
               {
                 class: "method-link",
-                href: "https://github.com/cadslab/Pantheon/issues",
+                href: "https://github.com/A1pine/PantheonNext/issues",
                 target: "_blank",
                 rel: "noopener noreferrer",
               },
@@ -204,7 +204,7 @@ export function render(root) {
       el(
         "a",
         {
-          href: "https://github.com/cadslab/Pantheon/blob/main/score.py",
+          href: "https://github.com/A1pine/PantheonNext/blob/main/score.py",
           target: "_blank",
           rel: "noopener noreferrer",
         },
@@ -214,7 +214,7 @@ export function render(root) {
       el(
         "a",
         {
-          href: "https://github.com/cadslab/Pantheon/tree/main/repos",
+          href: "https://github.com/A1pine/PantheonNext/tree/main/repos",
           target: "_blank",
           rel: "noopener noreferrer",
         },
@@ -224,7 +224,7 @@ export function render(root) {
       el(
         "a",
         {
-          href: "https://github.com/cadslab/Pantheon",
+          href: "https://github.com/A1pine/PantheonNext",
           target: "_blank",
           rel: "noopener noreferrer",
         },

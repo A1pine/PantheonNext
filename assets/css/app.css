@@ -1,4 +1,4 @@
-/* Pantheon — an editorial observatory for open research metrics. */
+/* PantheonNext — an editorial observatory for open research metrics. */
 
 :root {
   color-scheme: light;
@@ -168,6 +168,16 @@ main:focus {
   font-family: var(--font-display);
   font-size: 23px;
   letter-spacing: -0.01em;
+}
+
+.wordmark-next {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  vertical-align: 2px;
 }
 
 .wordmark-sub {
@@ -2434,6 +2444,9 @@ body:has(.compare-tray:not([hidden])) main {
     height: 32px;
   }
 
+  .header-actions a.icon-button {
+    display: none;
+  }
 
   .masthead-top {
     flex-direction: column;
@@ -2485,6 +2498,10 @@ body:has(.compare-tray:not([hidden])) main {
   }
 
   .header-actions a.icon-button {
+    display: none;
+  }
+
+  .wordmark-next {
     display: none;
   }
 

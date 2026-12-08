@@ -6,7 +6,7 @@ import {
   parseManifest,
 } from "../../assets/js/data.mjs";
 
-const ROOT = "http://test.local/Pantheon/";
+const ROOT = "http://test.local/PantheonNext/";
 
 function jsonResponse(payload, status = 200) {
   return {
@@ -97,9 +97,9 @@ test("a malformed category does not suppress the snapshot fallback", async () =>
     },
   };
   const { fetchImpl } = createServer({
-    "/Pantheon/status/index.json": broken,
-    "/Pantheon/scores/science_heat.json": heatRows,
-    "/Pantheon/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/index.json": broken,
+    "/PantheonNext/scores/science_heat.json": heatRows,
+    "/PantheonNext/status/science_20261208.json": currentRows,
   });
   const client = createDataClient({
     baseUrl: ROOT,
@@ -127,9 +127,9 @@ test("a category with dates but no valid files also falls back", async () => {
     },
   };
   const { fetchImpl } = createServer({
-    "/Pantheon/status/index.json": broken,
-    "/Pantheon/scores/science_heat.json": heatRows,
-    "/Pantheon/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/index.json": broken,
+    "/PantheonNext/scores/science_heat.json": heatRows,
+    "/PantheonNext/status/science_20261208.json": currentRows,
   });
   const client = createDataClient({
     baseUrl: ROOT,
@@ -143,9 +143,9 @@ test("a category with dates but no valid files also falls back", async () => {
   const arrayClient = createDataClient({
     baseUrl: ROOT,
     fetchImpl: createServer({
-      "/Pantheon/status/index.json": arrayFiles,
-      "/Pantheon/scores/science_heat.json": heatRows,
-      "/Pantheon/status/science_20261208.json": currentRows,
+      "/PantheonNext/status/index.json": arrayFiles,
+      "/PantheonNext/scores/science_heat.json": heatRows,
+      "/PantheonNext/status/science_20261208.json": currentRows,
     }).fetchImpl,
     now: fixedNow,
   });
@@ -154,10 +154,10 @@ test("a category with dates but no valid files also falls back", async () => {
 
 test("bundle follows the manifest first and caches requests", async () => {
   const { calls, fetchImpl } = createServer({
-    "/Pantheon/status/index.json": manifest,
-    "/Pantheon/scores/science_heat.json": heatRows,
-    "/Pantheon/status/science_20261208.json": currentRows,
-    "/Pantheon/status/science_20261207.json": previousRows,
+    "/PantheonNext/status/index.json": manifest,
+    "/PantheonNext/scores/science_heat.json": heatRows,
+    "/PantheonNext/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/science_20261207.json": previousRows,
   });
   const client = createDataClient({
     baseUrl: ROOT,
@@ -196,11 +196,11 @@ test("series loads manifest dates in ascending order and honours the limit", asy
     },
   };
   const { fetchImpl } = createServer({
-    "/Pantheon/status/index.json": three,
-    "/Pantheon/scores/science_heat.json": heatRows,
-    "/Pantheon/status/science_20261208.json": currentRows,
-    "/Pantheon/status/science_20261207.json": previousRows,
-    "/Pantheon/status/science_20261206.json": [
+    "/PantheonNext/status/index.json": three,
+    "/PantheonNext/scores/science_heat.json": heatRows,
+    "/PantheonNext/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/science_20261207.json": previousRows,
+    "/PantheonNext/status/science_20261206.json": [
       { name: "org/current", stars: 7 },
     ],
   });
@@ -222,11 +222,11 @@ test("series loads manifest dates in ascending order and honours the limit", asy
 
 test("missing manifest falls back to the heat date and bounded previous probes", async () => {
   const { calls, fetchImpl } = createServer({
-    "/Pantheon/scores/science_heat.json": [
+    "/PantheonNext/scores/science_heat.json": [
       { repo: "org/current", calculated_at: "20261208", total_heat: 1 },
     ],
-    "/Pantheon/status/science_20261208.json": currentRows,
-    "/Pantheon/status/science_20261207.json": previousRows,
+    "/PantheonNext/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/science_20261207.json": previousRows,
   });
   const client = createDataClient({
     baseUrl: ROOT,
@@ -242,17 +242,17 @@ test("missing manifest falls back to the heat date and bounded previous probes",
     1
   );
   assert.equal(
-    calls.includes("/Pantheon/status/science_20261206.json"),
+    calls.includes("/PantheonNext/status/science_20261206.json"),
     false
   );
 });
 
 test("a stale heat date does not take priority over a newer snapshot", async () => {
   const { calls, fetchImpl } = createServer({
-    "/Pantheon/scores/science_heat.json": [
+    "/PantheonNext/scores/science_heat.json": [
       { repo: "org/current", calculated_at: "20261201", total_heat: 1 },
     ],
-    "/Pantheon/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/science_20261208.json": currentRows,
   });
   const client = createDataClient({
     baseUrl: ROOT,
@@ -263,7 +263,7 @@ test("a stale heat date does not take priority over a newer snapshot", async () 
   const bundle = await client.bundle("science");
   assert.equal(bundle.date, "20261208");
   assert.equal(
-    calls.includes("/Pantheon/status/science_20261201.json"),
+    calls.includes("/PantheonNext/status/science_20261201.json"),
     false
   );
 });
@@ -278,9 +278,9 @@ test("a valid manifest with no dates does not probe guessed snapshots", async ()
     },
   };
   const { calls, fetchImpl } = createServer({
-    "/Pantheon/status/index.json": emptyManifest,
-    "/Pantheon/scores/science_heat.json": heatRows,
-    "/Pantheon/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/index.json": emptyManifest,
+    "/PantheonNext/scores/science_heat.json": heatRows,
+    "/PantheonNext/status/science_20261208.json": currentRows,
   });
   const client = createDataClient({
     baseUrl: ROOT,
@@ -293,19 +293,19 @@ test("a valid manifest with no dates does not probe guessed snapshots", async ()
     (error) => error.code === "missing"
   );
   assert.equal(
-    calls.includes("/Pantheon/status/science_20261208.json"),
+    calls.includes("/PantheonNext/status/science_20261208.json"),
     false
   );
 });
 
 test("scores from another date are not merged into the current snapshot", async () => {
   const { fetchImpl } = createServer({
-    "/Pantheon/status/index.json": manifest,
-    "/Pantheon/scores/science_heat.json": [
+    "/PantheonNext/status/index.json": manifest,
+    "/PantheonNext/scores/science_heat.json": [
       { ...heatRows[0], calculated_at: "20261207" },
     ],
-    "/Pantheon/status/science_20261208.json": currentRows,
-    "/Pantheon/status/science_20261207.json": previousRows,
+    "/PantheonNext/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/science_20261207.json": previousRows,
   });
   const client = createDataClient({
     baseUrl: ROOT,
@@ -320,12 +320,12 @@ test("scores from another date are not merged into the current snapshot", async 
 
 test("series falls back to older snapshots when the manifest is missing", async () => {
   const { fetchImpl } = createServer({
-    "/Pantheon/scores/science_heat.json": [
+    "/PantheonNext/scores/science_heat.json": [
       { repo: "org/current", calculated_at: "20261208", total_heat: 1 },
     ],
-    "/Pantheon/status/science_20261208.json": currentRows,
-    "/Pantheon/status/science_20261207.json": previousRows,
-    "/Pantheon/status/science_20261206.json": [
+    "/PantheonNext/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/science_20261207.json": previousRows,
+    "/PantheonNext/status/science_20261206.json": [
       { name: "org/current", stars: 7 },
     ],
   });
@@ -354,10 +354,10 @@ test("series trusts a complete manifest that only lists the latest snapshot", as
     },
   };
   const { calls, fetchImpl } = createServer({
-    "/Pantheon/status/index.json": latestOnly,
-    "/Pantheon/scores/science_heat.json": heatRows,
-    "/Pantheon/status/science_20261208.json": currentRows,
-    "/Pantheon/status/science_20261207.json": previousRows,
+    "/PantheonNext/status/index.json": latestOnly,
+    "/PantheonNext/scores/science_heat.json": heatRows,
+    "/PantheonNext/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/science_20261207.json": previousRows,
   });
   const client = createDataClient({
     baseUrl: ROOT,
@@ -370,17 +370,17 @@ test("series trusts a complete manifest that only lists the latest snapshot", as
     ["20261208"]
   );
   assert.equal(
-    calls.includes("/Pantheon/status/science_20261207.json"),
+    calls.includes("/PantheonNext/status/science_20261207.json"),
     false
   );
 });
 
 test("a JSON null snapshot is reported as a parse error, not missing data", async () => {
   const { fetchImpl } = createServer({
-    "/Pantheon/status/index.json": manifest,
-    "/Pantheon/scores/science_heat.json": heatRows,
-    "/Pantheon/status/science_20261208.json": null,
-    "/Pantheon/status/science_20261207.json": null,
+    "/PantheonNext/status/index.json": manifest,
+    "/PantheonNext/scores/science_heat.json": heatRows,
+    "/PantheonNext/status/science_20261208.json": null,
+    "/PantheonNext/status/science_20261207.json": null,
   });
   const client = createDataClient({
     baseUrl: ROOT,
@@ -396,9 +396,9 @@ test("a JSON null snapshot is reported as a parse error, not missing data", asyn
 
 test("a manifest-listed previous snapshot that 404s is surfaced", async () => {
   const { fetchImpl } = createServer({
-    "/Pantheon/status/index.json": manifest,
-    "/Pantheon/scores/science_heat.json": heatRows,
-    "/Pantheon/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/index.json": manifest,
+    "/PantheonNext/scores/science_heat.json": heatRows,
+    "/PantheonNext/status/science_20261208.json": currentRows,
   });
   const client = createDataClient({
     baseUrl: ROOT,
@@ -413,10 +413,10 @@ test("a manifest-listed previous snapshot that 404s is surfaced", async () => {
 
 test("a failed previous snapshot is surfaced instead of looking empty", async () => {
   const { fetchImpl } = createServer({
-    "/Pantheon/status/index.json": manifest,
-    "/Pantheon/scores/science_heat.json": heatRows,
-    "/Pantheon/status/science_20261208.json": currentRows,
-    "/Pantheon/status/science_20261207.json": () =>
+    "/PantheonNext/status/index.json": manifest,
+    "/PantheonNext/scores/science_heat.json": heatRows,
+    "/PantheonNext/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/science_20261207.json": () =>
       jsonResponse({ error: "boom" }, 500),
   });
   const client = createDataClient({
@@ -433,9 +433,9 @@ test("a failed previous snapshot is surfaced instead of looking empty", async ()
 
 test("heat newer than the selected snapshot is withheld", async () => {
   const { fetchImpl } = createServer({
-    "/Pantheon/status/index.json": manifest,
-    "/Pantheon/scores/science_heat.json": heatRows,
-    "/Pantheon/status/science_20261207.json": previousRows,
+    "/PantheonNext/status/index.json": manifest,
+    "/PantheonNext/scores/science_heat.json": heatRows,
+    "/PantheonNext/status/science_20261207.json": previousRows,
   });
   const client = createDataClient({
     baseUrl: ROOT,
@@ -487,14 +487,14 @@ test("an aborted bundle stops before loading previous snapshots", async () => {
   );
   await new Promise((resolve) => setTimeout(resolve, 5));
   assert.equal(
-    calls.includes("/Pantheon/status/science_20261207.json"),
+    calls.includes("/PantheonNext/status/science_20261207.json"),
     false
   );
 });
 
 test("fully missing data probes at most three latest and three previous dates", async () => {
   const { calls, fetchImpl } = createServer({
-    "/Pantheon/status/science_20261208.json": currentRows,
+    "/PantheonNext/status/science_20261208.json": currentRows,
   });
   const client = createDataClient({
     baseUrl: ROOT,
@@ -507,13 +507,13 @@ test("fully missing data probes at most three latest and three previous dates", 
   assert.equal(bundle.previousDate, null);
   const snapshotCalls = calls.filter((path) => path.includes("/status/science_"));
   assert.deepEqual(snapshotCalls, [
-    "/Pantheon/status/science_20261208.json",
-    "/Pantheon/status/science_20261207.json",
-    "/Pantheon/status/science_20261206.json",
-    "/Pantheon/status/science_20261205.json",
+    "/PantheonNext/status/science_20261208.json",
+    "/PantheonNext/status/science_20261207.json",
+    "/PantheonNext/status/science_20261206.json",
+    "/PantheonNext/status/science_20261205.json",
   ]);
   assert.equal(
-    calls.includes("/Pantheon/status/science_20261204.json"),
+    calls.includes("/PantheonNext/status/science_20261204.json"),
     false
   );
 });
@@ -584,11 +584,11 @@ test("abort during a previous probe stops further historical requests", async ()
   );
   await new Promise((resolve) => setTimeout(resolve, 5));
   assert.equal(
-    calls.includes("/Pantheon/status/science_20261206.json"),
+    calls.includes("/PantheonNext/status/science_20261206.json"),
     false
   );
   assert.equal(
-    calls.includes("/Pantheon/status/science_20261205.json"),
+    calls.includes("/PantheonNext/status/science_20261205.json"),
     false
   );
 });

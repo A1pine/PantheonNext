@@ -1,4 +1,4 @@
-name: Update Pantheon Stats
+name: Update PantheonNext Stats
 on:
   schedule:
     - cron: "0 16 * * *"

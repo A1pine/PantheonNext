@@ -1,6 +1,6 @@
 <div align="center">
 
-# Pantheon for Auto Research
+# PantheonNext for Auto Research
 
 <p align="center">
   <a href="#project-overview">Overview</a> · <a href="#core-advantages">Advantages</a> · <a href="#quick-start">Quick Start</a> · <a href="#project-structure">Project Structure</a> · <a href="#license">License</a> · <a href="#contributing">Contributing</a> · <a href="#contact--support">Contact & Support</a>
@@ -8,7 +8,7 @@
 
 </div>
 <div align="center">
-  <img src="./assets/pantheon.png" alt="Pantheon Banner" width="100%">
+  <img src="./assets/pantheon.png" alt="PantheonNext Banner" width="100%">
   <p>✨ Wisdom Unlocks the Path · Automated Research ✨</p>
   <p>
     <a href="#license"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
@@ -19,9 +19,9 @@
 
 ## Project Overview
 
-Pantheon is an open-source automated research tool designed for researchers and knowledge explorers, with a core mission to **break down information barriers, simplify research workflows, and enhance the efficiency of knowledge mining**.
+PantheonNext is an open-source automated research tool designed for researchers and knowledge explorers, with a core mission to **break down information barriers, simplify research workflows, and enhance the efficiency of knowledge mining**.
 
-In traditional research models, researchers often spend enormous amounts of time sifting through massive volumes of literature/data, conducting repetitive validations, and engaging in inefficient trial-and-error processes. Pantheon aims to build an intelligent capability that is "non-physical yet logically refined" — leveraging automation and intelligent technologies to free researchers from tedious information processing, allowing them to focus on the exploration and breakthrough of core issues.
+In traditional research models, researchers often spend enormous amounts of time sifting through massive volumes of literature/data, conducting repetitive validations, and engaging in inefficient trial-and-error processes. PantheonNext aims to build an intelligent capability that is "non-physical yet logically refined" — leveraging automation and intelligent technologies to free researchers from tedious information processing, allowing them to focus on the exploration and breakthrough of core issues.
 
 ## Core Advantages
 
@@ -38,7 +38,7 @@ In traditional research models, researchers often spend enormous amounts of time
 
 ### Visit the dashboard
 
-Open [https://cadslab.github.io/Pantheon/](https://cadslab.github.io/Pantheon/) in a modern browser. No account or upload is required.
+Open [https://a1pine.github.io/PantheonNext/](https://a1pine.github.io/PantheonNext/) in a modern browser. No account or upload is required.
 
 - `#/overview/science` — current leaders, movers, star history and recently created projects
 - `#/rankings/science` — search, filter, sort and compare repositories
@@ -56,12 +56,12 @@ See [RUN_LOCAL.md](./RUN_LOCAL.md) for token setup, data refresh and test comman
 
 ### Snapshot history
 
-The current retention window starts with the 2026-12-08 snapshot. Pantheon keeps eight files (D-7 through D), so the 1-, 3- and 7-day heat windows and the trend line fill in after eight consecutive daily runs. Until then the interface labels the state as a first snapshot/baseline instead of inventing history.
+The current retention window starts with the 2026-12-08 snapshot. PantheonNext keeps eight files (D-7 through D), so the 1-, 3- and 7-day heat windows and the trend line fill in after eight consecutive daily runs. Until then the interface labels the state as a first snapshot/baseline instead of inventing history.
 
 ## Project Structure
 
 ```
-Pantheon/
+PantheonNext/
 ├── index.html                  # Dashboard shell (ES module entry)
 ├── assets/
 │   ├── css/app.css             # Design tokens, layout and components
@@ -88,7 +88,7 @@ Pantheon/
 ```
 ## 🔥 Citation
 
-If you use Pantheon in your research, please cite our paper:
+If you use PantheonNext in your research, please cite our paper:
 
 ```bibtex
 @article{Yu_Li_2026,title={Evaluating Automatic Research Platforms via Open-Source Community Popularity Metrics: An Ecological Assessment Framework},
@@ -115,8 +115,8 @@ node --test tests/frontend/*.test.mjs
 ## Contact & Support
 
 - **Project Maintainer**: CADS Lab
-- **Issue Tracking**: Report bugs or propose feature requests via [GitHub Issues](https://github.com/cadslab/Pantheon/issues)
+- **Issue Tracking**: Report bugs or propose feature requests via [GitHub Issues](https://github.com/A1pine/PantheonNext/issues)
 
 ## Acknowledgements
 
-We would like to thank all contributors and open-source projects that have inspired Pantheon's development. This project is built on the spirit of open collaboration, and we are grateful for the support of the global research and developer community.
+We would like to thank all contributors and open-source projects that have inspired PantheonNext's development. This project is built on the spirit of open collaboration, and we are grateful for the support of the global research and developer community.
