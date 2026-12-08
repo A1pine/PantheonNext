@@ -58,7 +58,13 @@ See [RUN_LOCAL.md](./RUN_LOCAL.md) for token setup, data refresh and test comman
 
 GitHub Pages serves `main` at [https://blog.xuningtan.com/PantheonNext/](https://blog.xuningtan.com/PantheonNext/); every push to `main` rebuilds the site, including the daily data commits.
 
-Cloudflare Pages is a good optional alternative for preview deployments and edge delivery. Connect the repository in the Cloudflare dashboard, choose **None** as the framework preset, leave the build command empty, and set the output directory to `/`. No `wrangler.toml` is required. The current `blog.xuningtan.com/PantheonNext/` path is served by GitHub Pages, so use a `*.pages.dev` address or a separate custom subdomain for Cloudflare rather than reusing that path.
+Cloudflare Pages is a good optional alternative for preview deployments and edge delivery. Connect the repository in the Cloudflare dashboard, choose **None** as the framework preset, use this build command, and set the output directory to `dist`:
+
+```bash
+mkdir -p dist && cp -R index.html assets status scores birth dist/
+```
+
+No `wrangler.toml` is required. The current `blog.xuningtan.com/PantheonNext/` path is served by GitHub Pages, so use a `*.pages.dev` address or a separate custom subdomain for Cloudflare rather than reusing that path.
 
 ### Snapshot history
 
