@@ -10,14 +10,18 @@ import {
 } from "../metrics.mjs";
 import {
   daysBetweenKeys,
-  formatAgeDays,
   formatCompact,
-  formatDateKey,
-  formatRelative,
   formatScore,
   formatSigned,
   todayKey,
 } from "../format.mjs";
+import {
+  categoryLabel,
+  localizedAge,
+  localizedDate,
+  localizedRelative,
+  t,
+} from "../i18n.mjs";
 import {
   categoryTabs,
   deltaSpan,
@@ -36,10 +40,6 @@ import { VOTE_CHANGE_EVENT, voteMatches, voteStore } from "../vote.mjs";
 
 const PAGE_SIZE = 25;
 const selectionsByCategory = new Map();
-
-function categoryLabel(category) {
-  return category === "general" ? "General" : "Science";
-}
 
 export function skeleton() {
   return rankingsSkeleton();
@@ -88,7 +88,7 @@ function compareCheckbox(row, selected, onToggle, prefix = "row", visibleLabel =
     checked,
     disabled,
     "data-compare-key": row.key,
-    "aria-label": `Compare ${row.name}`,
+    "aria-label": t("Compare {name}", { name: row.name }),
   });
   input.addEventListener("change", () => onToggle(row, input));
   return el(
@@ -98,25 +98,27 @@ function compareCheckbox(row, selected, onToggle, prefix = "row", visibleLabel =
     el("label", {
       class: visibleLabel ? "compare-caption" : "visually-hidden",
       for: id,
-      text: visibleLabel ? "Compare" : `Compare ${row.name}`,
+      text: visibleLabel
+        ? t("Compare")
+        : t("Compare {name}", { name: row.name }),
     })
   );
 }
 
 function pickMark(row, category, todayVote) {
   return voteMatches(todayVote, category, row.name)
-    ? el("span", { class: "pick-mark", text: "Your pick" })
+    ? el("span", { class: "pick-mark", text: t("Your pick") })
     : null;
 }
 
 function tableRow(row, { category, selected, onToggle, previousDate, previousError, todayVote }) {
   const deltaTitle = row.inPrevious
-    ? `Since ${formatDateKey(previousDate)}`
+    ? t("Since {date}", { date: localizedDate(previousDate) })
     : previousError
-      ? "The earlier snapshot could not be read"
+      ? t("The earlier snapshot could not be read")
       : previousDate
-        ? "Not present in the earlier snapshot"
-        : "No earlier snapshot";
+        ? t("Not present in the earlier snapshot")
+        : t("No earlier snapshot");
   const rank = row.heatRank === null ? "—" : String(row.heatRank).padStart(2, "0");
   const lastCommit = row.lastActivity.commit ? (
     el(
@@ -125,7 +127,7 @@ function tableRow(row, { category, selected, onToggle, previousDate, previousErr
         datetime: row.lastActivity.commit,
         title: row.lastActivity.commit,
       },
-      formatRelative(row.lastActivity.commit)
+      localizedRelative(row.lastActivity.commit)
     )
   ) : (
     "—"
@@ -160,12 +162,12 @@ function tableRow(row, { category, selected, onToggle, previousDate, previousErr
 
 function cardItem(row, { category, selected, onToggle, previousDate, previousError, todayVote }) {
   const deltaTitle = row.inPrevious
-    ? `Since ${formatDateKey(previousDate)}`
+    ? t("Since {date}", { date: localizedDate(previousDate) })
     : previousError
-      ? "The earlier snapshot could not be read"
+      ? t("The earlier snapshot could not be read")
       : previousDate
-        ? "Not present in the earlier snapshot"
-        : "No earlier snapshot";
+        ? t("Not present in the earlier snapshot")
+        : t("No earlier snapshot");
 
   return el(
     "li",
@@ -180,8 +182,10 @@ function cardItem(row, { category, selected, onToggle, previousDate, previousErr
         class: "rank-card-rank",
         text:
           row.heatRank === null
-            ? "Not scored"
-            : `Heat #${String(row.heatRank).padStart(2, "0")}`,
+            ? t("Not scored")
+            : t("Heat #{rank}", {
+                rank: String(row.heatRank).padStart(2, "0"),
+              }),
       }),
       row.heat ? el("span", { class: "mono", text: formatScore(row.heat.total) }) : null
     ),
@@ -194,14 +198,14 @@ function cardItem(row, { category, selected, onToggle, previousDate, previousErr
     el(
       "div",
       { class: "rank-card-metrics" },
-      el("span", {}, el("strong", { text: formatCompact(row.metrics.stars) }), "Stars"),
+      el("span", {}, el("strong", { text: formatCompact(row.metrics.stars) }), t("Stars")),
       el(
         "span",
         { title: deltaTitle },
         el("strong", { text: formatSigned(row.delta?.stars ?? null) }),
-        "Δ stars"
+        t("Δ stars")
       ),
-      el("span", {}, el("strong", { text: formatCompact(row.metrics.forks) }), "Forks")
+      el("span", {}, el("strong", { text: formatCompact(row.metrics.forks) }), t("Forks"))
     ),
     el(
       "div",
@@ -211,7 +215,7 @@ function cardItem(row, { category, selected, onToggle, previousDate, previousErr
         { class: "rank-card-foot-meta" },
         languageCell(row),
         row.lastActivity.commit
-          ? ` · ${formatRelative(row.lastActivity.commit)}`
+          ? ` · ${localizedRelative(row.lastActivity.commit)}`
           : ""
       ),
       compareCheckbox(row, selected, onToggle, "card", true)
@@ -236,25 +240,33 @@ function compareSummary(a, b) {
     if (aValue === bValue) continue;
     const winner = aValue > bValue ? a : b;
     const leads = groups.get(winner.name) || [];
-    leads.push(`${label} by ${formatter(Math.abs(aValue - bValue))}`);
+    leads.push(
+      t("{label} by {value}", {
+        label: t(label),
+        value: formatter(Math.abs(aValue - bValue)),
+      })
+    );
     groups.set(winner.name, leads);
   }
-  const parts = [...groups.entries()].map(
-    ([name, leads]) => `${name} leads ${leads.join(", ")}`
+  const parts = [...groups.entries()].map(([name, leads]) =>
+    t("{name} leads {leads}", {
+      name,
+      leads: leads.join(t(", ")),
+    })
   );
   let summary;
   if (comparable === 0) {
-    summary = "No shared numeric metrics are available to compare.";
+    summary = t("No shared numeric metrics are available to compare.");
   } else if (parts.length === 0) {
-    summary = "The two projects are tied on the available headline metrics.";
+    summary = t("The two projects are tied on the available headline metrics.");
   } else {
-    summary = `${parts.join(". ")}.`;
+    summary = parts.join(t(". ")) + t(".");
   }
   return el("p", { class: "compare-summary" }, summary);
 }
 
 function compareDialog(selected, category, context) {
-  const dialog = el("dialog", { "aria-label": "Compare repositories" });
+  const dialog = el("dialog", { "aria-label": t("Compare projects") });
   const body = el("div", { class: "dialog-body" });
   function closeDialog() {
     if (typeof dialog.close === "function") dialog.close();
@@ -263,7 +275,7 @@ function compareDialog(selected, category, context) {
   const close = el(
     "button",
     { class: "button button-quiet", type: "button" },
-    "Close"
+    t("Close")
   );
   close.addEventListener("click", closeDialog);
   dialog.addEventListener("click", (event) => {
@@ -278,19 +290,24 @@ function compareDialog(selected, category, context) {
 
   const columns = entries.map((row) => {
     const metrics = [
-      ["Heat", formatScore(row.heat?.total)],
-      ["1-day heat", formatScore(row.heat?.oneDay)],
-      ["3-day heat", formatScore(row.heat?.threeDay)],
-      ["7-day heat", formatScore(row.heat?.sevenDay)],
-      ["Stars", formatCompact(row.metrics.stars)],
-      ["Star change", formatSigned(row.delta?.stars ?? null)],
-      ["Forks", formatCompact(row.metrics.forks)],
-      ["Mentionable users", formatCompact(row.metrics.contributors)],
-      ["Created", row.createdAt ? formatDateKey(row.createdAt.slice(0, 10).replace(/-/g, "")) : "—"],
+      [t("Heat"), formatScore(row.heat?.total)],
+      [t("{period} heat", { period: t("1-day") }), formatScore(row.heat?.oneDay)],
+      [t("{period} heat", { period: t("3-day") }), formatScore(row.heat?.threeDay)],
+      [t("{period} heat", { period: t("7-day") }), formatScore(row.heat?.sevenDay)],
+      [t("Stars"), formatCompact(row.metrics.stars)],
+      [t("Star change"), formatSigned(row.delta?.stars ?? null)],
+      [t("Forks"), formatCompact(row.metrics.forks)],
+      [t("Mentionable users"), formatCompact(row.metrics.contributors)],
       [
-        "Last commit",
+        t("Created"),
+        row.createdAt
+          ? localizedDate(row.createdAt.slice(0, 10).replace(/-/g, ""))
+          : "—",
+      ],
+      [
+        t("Last commit"),
         row.lastActivity.commit
-          ? formatRelative(row.lastActivity.commit)
+          ? localizedRelative(row.lastActivity.commit)
           : "—",
       ],
     ];
@@ -308,7 +325,7 @@ function compareDialog(selected, category, context) {
           target: "_blank",
           rel: "noopener noreferrer",
         },
-        "View on GitHub ↗"
+        t("View on GitHub") + " ↗"
       ),
       el(
         "dl",
@@ -322,20 +339,26 @@ function compareDialog(selected, category, context) {
 
   let baselineNote;
   if (context.previousError) {
-    baselineNote =
-      "The earlier snapshot could not be read, so star changes are unavailable. Period heat values are shown as stored by the scoring run.";
+    baselineNote = t(
+      "The earlier snapshot could not be read, so star changes are unavailable. Period heat values are shown as stored by the scoring run."
+    );
   } else if (!context.previousDate) {
-    baselineNote =
-      "There is no earlier snapshot for star changes. Period heat values are shown as stored; equal 1-, 3- and 7-day values can reflect a missing baseline.";
+    baselineNote = t(
+      "There is no earlier snapshot for star changes. Period heat values are shown as stored; equal 1-, 3- and 7-day values can reflect a missing baseline."
+    );
   } else {
-    baselineNote = `Star changes compare ${formatDateKey(
-      context.previousDate
-    )} with ${formatDateKey(context.date)}. Period heat values are shown as stored by the scoring run.`;
+    baselineNote = t(
+      "Star changes compare {previous} with {current}. Period heat values are shown as stored by the scoring run.",
+      {
+        previous: localizedDate(context.previousDate),
+        current: localizedDate(context.date),
+      }
+    );
   }
   if (context.heatDate && context.heatDate !== context.date) {
-    baselineNote += ` Heat is from ${formatDateKey(
-      context.heatDate
-    )}, which differs from the snapshot date.`;
+    baselineNote += t(" Heat is from {date}, which differs from the snapshot date.", {
+      date: localizedDate(context.heatDate),
+    });
   }
 
   body.append(
@@ -347,7 +370,7 @@ function compareDialog(selected, category, context) {
     el(
       "div",
       { class: "dialog-head" },
-      el("h2", { class: "dialog-title", text: "Compare projects" }),
+      el("h2", { class: "dialog-title", text: t("Compare projects") }),
       close
     ),
     body
@@ -403,32 +426,39 @@ export async function render(root, { category, state, client, signal }) {
   let searchTimer = null;
 
   setSnapshotChip(bundle.date);
-  setDocumentTitle(`Rankings · ${categoryLabel(category)}`);
+  setDocumentTitle(t("Rankings · {category}", { category: categoryLabel(category) }));
 
   const searchInput = el("input", {
     class: "text-input",
     type: "search",
     value: current.q,
-    placeholder: "Search owner or repository",
-    "aria-label": "Search repositories",
+    placeholder: t("Search owner or repository"),
+    "aria-label": t("Search repositories"),
     autocomplete: "off",
     spellcheck: "false",
   });
   const languageSelect = el(
     "select",
-    { class: "select-input", "aria-label": "Filter by language" },
-    el("option", { value: "", text: "All languages" }),
+    { class: "select-input", "aria-label": t("Filter by language") },
+    el("option", { value: "", text: t("All languages") }),
     ...languageCounts(rows).map((entry) =>
       el("option", {
         value: entry.language,
-        text: `${entry.language} (${entry.count})`,
+        text: t("{language} ({count})", {
+          language: entry.language,
+          count: entry.count,
+        }),
         selected: entry.language === current.lang,
       })
     )
   );
   if (current.lang && !languageCounts(rows).some((entry) => entry.language === current.lang)) {
     languageSelect.append(
-      el("option", { value: current.lang, text: `${current.lang} (0)`, selected: true })
+      el("option", {
+        value: current.lang,
+        text: t("{language} ({count})", { language: current.lang, count: 0 }),
+        selected: true,
+      })
     );
   }
 
@@ -439,20 +469,20 @@ export async function render(root, { category, state, client, signal }) {
   const prevButton = el(
     "button",
     { class: "button", type: "button" },
-    "← Previous"
+    t("← Previous")
   );
-  const nextButton = el("button", { class: "button", type: "button" }, "Next →");
+  const nextButton = el("button", { class: "button", type: "button" }, t("Next →"));
   const compareTray = el("div", { class: "compare-tray", hidden: true });
   const compareTrayText = el("p", { class: "compare-tray-text" });
   const compareButton = el(
     "button",
     { class: "button button-primary", type: "button", disabled: true },
-    "Compare"
+    t("Compare")
   );
   const clearButton = el(
     "button",
     { class: "button button-quiet", type: "button" },
-    "Clear"
+    t("Clear")
   );
 
   compareTray.append(
@@ -469,14 +499,17 @@ export async function render(root, { category, state, client, signal }) {
   const table = el(
     "table",
     { class: "rank-table" },
-    el("caption", { class: "visually-hidden", text: "Repositories in the current snapshot" }),
+    el("caption", {
+      class: "visually-hidden",
+      text: t("Repositories in the current snapshot"),
+    }),
     thead,
     tbody
   );
 
   const mobileSort = el(
     "select",
-    { class: "select-input mobile-sort", "aria-label": "Sort repositories" },
+    { class: "select-input mobile-sort", "aria-label": t("Sort repositories") },
     ...[
       ["heat", "desc", "Heat: high to low"],
       ["heat", "asc", "Heat: low to high"],
@@ -493,7 +526,7 @@ export async function render(root, { category, state, client, signal }) {
     ].map(([key, dir, label]) =>
       el("option", {
         value: `${key}:${dir}`,
-        text: label,
+        text: t(label),
         selected: current.sort === key && current.dir === dir,
       })
     )
@@ -511,7 +544,7 @@ export async function render(root, { category, state, client, signal }) {
   const compareTraySlot = el("div");
   const listSection = el(
     "section",
-    { class: "rankings-list", "aria-label": "Repository rankings" },
+    { class: "rankings-list", "aria-label": t("Repository rankings") },
     el("div", { class: "table-scroll" }, table),
     cardList
   );
@@ -563,15 +596,9 @@ export async function render(root, { category, state, client, signal }) {
     if (selected.size === 0) {
       compareTrayText.textContent = "";
     } else if (selected.size === 1) {
-      compareTrayText.replaceChildren(
-        el("span", { class: "mono", text: "1" }),
-        " selected · choose one more"
-      );
+      compareTrayText.textContent = t("1 selected · choose one more");
     } else {
-      compareTrayText.replaceChildren(
-        el("span", { class: "mono", text: "2" }),
-        " selected · ready to compare"
-      );
+      compareTrayText.textContent = t("2 selected · ready to compare");
     }
   }
 
@@ -586,15 +613,15 @@ export async function render(root, { category, state, client, signal }) {
       el(
         "tr",
         {},
-        el("th", { scope: "col", class: "compare-check-cell" }, "Compare"),
-        el("th", { scope: "col", class: "rank-cell num" }, "Heat rank"),
-        sortHeader("name", "Project", current, onSort),
-        plainHeader("Language"),
-        sortHeader("heat", "Heat", current, onSort, "num"),
-        sortHeader("deltaStars", "Δ stars", current, onSort, "num"),
-        sortHeader("stars", "Stars", current, onSort, "num"),
-        sortHeader("forks", "Forks", current, onSort, "num"),
-        sortHeader("lastCommit", "Last commit", current, onSort, "num")
+        el("th", { scope: "col", class: "compare-check-cell" }, t("Compare")),
+        el("th", { scope: "col", class: "rank-cell num" }, t("Heat rank")),
+        sortHeader("name", t("Project"), current, onSort),
+        plainHeader(t("Language")),
+        sortHeader("heat", t("Heat"), current, onSort, "num"),
+        sortHeader("deltaStars", t("Δ stars"), current, onSort, "num"),
+        sortHeader("stars", t("Stars"), current, onSort, "num"),
+        sortHeader("forks", t("Forks"), current, onSort, "num"),
+        sortHeader("lastCommit", t("Last commit"), current, onSort, "num")
       )
     );
     if (focusKey) {
@@ -629,13 +656,28 @@ export async function render(root, { category, state, client, signal }) {
       (row) => row.heat?.total !== null && row.heat?.total !== undefined
     ).length;
     const pageLabel =
-      page.pageCount > 1 ? ` · page ${page.page}/${page.pageCount}` : "";
-    resultCount.textContent = `${filtered.length} ${
-      filtered.length === 1 ? "repository" : "repositories"
-    }${current.q ? ` matching “${current.q}”` : ""} · ${filteredScored} scored${pageLabel}`;
+      page.pageCount > 1
+        ? t(" · page {page}/{pages}", {
+            page: page.page,
+            pages: page.pageCount,
+          })
+        : "";
+    resultCount.textContent =
+      t(
+        filtered.length === 1
+          ? "{count} repository · {scored} scored"
+          : "{count} repositories · {scored} scored",
+        { count: filtered.length, scored: filteredScored }
+      ) +
+      (current.q ? t(" matching “{query}”", { query: current.q }) : "") +
+      pageLabel;
     paginationInfo.textContent = page.total
-      ? `${first}–${last} of ${page.total}`
-      : "0 repositories";
+      ? t("{first}–{last} of {total}", {
+          first,
+          last,
+          total: page.total,
+        })
+      : t("0 repositories");
     prevButton.disabled = page.page <= 1;
     nextButton.disabled = page.page >= page.pageCount;
 
@@ -648,9 +690,11 @@ export async function render(root, { category, state, client, signal }) {
             "td",
             { colspan: "9" },
             emptyBlock({
-              label: "No matches",
-              title: "No repositories match these filters.",
-              body: "Try a shorter search term or choose a different language.",
+              label: t("No matches"),
+              title: t("No repositories match these filters."),
+              body: t(
+                "Try a shorter search term or choose a different language."
+              ),
             })
           )
         )
@@ -660,9 +704,11 @@ export async function render(root, { category, state, client, signal }) {
           "li",
           { class: "rank-card" },
           emptyBlock({
-            label: "No matches",
-            title: "No repositories match these filters.",
-            body: "Try a shorter search term or choose a different language.",
+            label: t("No matches"),
+            title: t("No repositories match these filters."),
+            body: t(
+              "Try a shorter search term or choose a different language."
+            ),
           })
         )
       );
@@ -746,14 +792,16 @@ export async function render(root, { category, state, client, signal }) {
 
   let comparison;
   if (bundle.previousError) {
-    comparison =
-      "The earlier snapshot could not be read, so star changes are unavailable.";
+    comparison = t(
+      "The earlier snapshot could not be read, so star changes are unavailable."
+    );
   } else if (bundle.previousDate) {
-    comparison = `Star changes compare ${formatDateKey(
-      bundle.previousDate
-    )} with ${formatDateKey(bundle.date)}.`;
+    comparison = t("Star changes compare {previous} with {current}.", {
+      previous: localizedDate(bundle.previousDate),
+      current: localizedDate(bundle.date),
+    });
   } else {
-    comparison = "No earlier snapshot is available yet.";
+    comparison = t("No earlier snapshot is available yet.");
   }
 
   const head = el(
@@ -765,26 +813,34 @@ export async function render(root, { category, state, client, signal }) {
       categoryTabs("rankings", category),
       el("span", {
         class: "snapshot-line",
-        text: `Snapshot ${formatDateKey(bundle.date)}${
-          gapDays !== null
-            ? ` · deltas over ${gapDays} ${gapDays === 1 ? "day" : "days"}`
+        text:
+          t("Snapshot {date}", { date: localizedDate(bundle.date) }) +
+          (gapDays !== null
+            ? t(" · deltas over {days} day(s)", { days: gapDays })
             : bundle.previousError
-              ? " · earlier snapshot unavailable"
-              : " · no earlier snapshot"
-        }`,
+              ? t(" · earlier snapshot unavailable")
+              : t(" · no earlier snapshot")),
       })
     ),
-    el("p", { class: "eyebrow", text: `Rankings · ${categoryLabel(category)}` }),
+    el("p", {
+      class: "eyebrow",
+      text: t("Rankings · {category}", { category: categoryLabel(category) }),
+    }),
     el(
       "h1",
       { class: "page-title" },
-      "All ",
-      el("em", { text: String(rows.length) }),
-      " repositories"
+      t("All {count} repositories", { count: rows.length })
     ),
     el("p", {
       class: "page-lede",
-      text: `Heat is the default order. ${comparison} ${scoredCount} of ${rows.length} repositories are scored.`,
+      text: t(
+        "Heat is the default order. {comparison} {scored} of {total} repositories are scored.",
+        {
+          comparison,
+          scored: scoredCount,
+          total: rows.length,
+        }
+      ),
     })
   );
 
@@ -792,28 +848,32 @@ export async function render(root, { category, state, client, signal }) {
   if (bundle.previousError) {
     notices.push(
       notice(
-        el("strong", { text: "Earlier snapshot unavailable. " }),
-        "Star changes are hidden; the latest snapshot is still shown."
+        el("strong", { text: t("Earlier snapshot unavailable. ") }),
+        t("Star changes are hidden; the latest snapshot is still shown.")
       )
     );
   }
   if (heatMismatch) {
     notices.push(
       notice(
-        el("strong", { text: "Scores and snapshot differ. " }),
-        `Heat is from ${formatDateKey(
-          heatMismatch
-        )} while this snapshot is from ${formatDateKey(
-          bundle.date
-        )}. Unavailable scores are shown as missing.`
+        el("strong", { text: t("Scores and snapshot differ. ") }),
+        t(
+          "Heat is from {scoreDate} while this snapshot is from {snapshotDate}. Unavailable scores are shown as missing.",
+          {
+            scoreDate: localizedDate(heatMismatch),
+            snapshotDate: localizedDate(bundle.date),
+          }
+        )
       )
     );
   }
   if (ageDays > 2) {
     notices.push(
       notice(
-        el("strong", { text: "Snapshot is stale. " }),
-        `The newest file is ${formatAgeDays(ageDays)}; the daily update may have stalled.`
+        el("strong", { text: t("Snapshot is stale. ") }),
+        t("The newest file is {age}; the daily update may have stalled.", {
+          age: localizedAge(ageDays),
+        })
       )
     );
   }

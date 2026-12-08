@@ -12,14 +12,18 @@ import {
 } from "../metrics.mjs";
 import {
   daysBetweenKeys,
-  formatAgeDays,
   formatCompact,
-  formatDateKey,
-  formatRelative,
   formatScore,
   formatSigned,
   todayKey,
 } from "../format.mjs";
+import {
+  categoryLabel,
+  localizedAge,
+  localizedDate,
+  localizedRelative,
+  t,
+} from "../i18n.mjs";
 import { renderRankBars, sparklineSVG, trendFigure } from "../charts.mjs";
 import { VOTE_CHANGE_EVENT, voteMatches, voteStore } from "../vote.mjs";
 import {
@@ -34,10 +38,6 @@ import {
   setDocumentTitle,
   setSnapshotChip,
 } from "../ui.mjs";
-
-function categoryLabel(category) {
-  return category === "general" ? "General" : "Science";
-}
 
 export function skeleton() {
   return overviewSkeleton();
@@ -60,7 +60,12 @@ function moverList(rows, bundle, category) {
     const series = buildRepoSeries(bundle.series, row.key, "stars");
     const spark = sparklineSVG(
       series.map((point) => point.value),
-      { title: `${row.name} stars across ${series.length} snapshots` }
+      {
+        title: t("{name} stars across {count} snapshots", {
+          name: row.name,
+          count: series.length,
+        }),
+      }
     );
     list.append(
       el(
@@ -85,7 +90,10 @@ function moverList(rows, bundle, category) {
           ),
           el("span", {
             class: "mover-meta",
-            text: `${formatCompact(row.metrics.stars)} stars · ${row.language}`,
+            text: t("{stars} stars · {language}", {
+              stars: formatCompact(row.metrics.stars),
+              language: row.language,
+            }),
           })
         ),
         spark
@@ -111,7 +119,7 @@ function recentList(rows, category) {
             datetime: row.createdAt,
             title: row.createdAt,
           },
-          formatRelative(row.createdAt)
+          localizedRelative(row.createdAt)
         )
       )
     );
@@ -160,7 +168,9 @@ export async function render(root, { category, client, signal }) {
     .slice(0, 5);
   const trendPoints = buildCategoryTrend(bundle.series, "stars");
   const trend = trendFigure(trendPoints, {
-    label: `Total stars · ${categoryLabel(category)}`,
+    label: t("Total stars · {category}", {
+      category: categoryLabel(category),
+    }),
   });
   const pickNoteSlot = el("div", { class: "pick-note-slot" });
   function drawPickNote() {
@@ -174,7 +184,7 @@ export async function render(root, { category, client, signal }) {
             el(
               "p",
               { class: "pick-note" },
-              "Your pick today · ",
+              t("Your pick today · "),
               repoLink(pickedRow, category, "pick-note-link"),
               " →"
             ),
@@ -184,7 +194,7 @@ export async function render(root, { category, client, signal }) {
   }
 
   setSnapshotChip(bundle.date);
-  setDocumentTitle(`Overview · ${categoryLabel(category)}`);
+  setDocumentTitle(t("Overview · {category}", { category: categoryLabel(category) }));
 
   const masthead = el(
     "section",
@@ -195,22 +205,26 @@ export async function render(root, { category, client, signal }) {
       categoryTabs("overview", category),
       el("span", {
         class: "snapshot-line",
-        text: `${formatDateKey(bundle.date)} · ${formatAgeDays(ageDays)}`,
+        text: t("{date} · {age}", {
+          date: localizedDate(bundle.date),
+          age: localizedAge(ageDays),
+        }),
       })
     ),
-    el("h1", { class: "display" }, "The research heat index."),
+    el("h1", { class: "display" }, t("The research heat index.")),
     el(
       "p",
       { class: "lede" },
-      `Tracking ${rows.length} repositories in ${categoryLabel(
-        category
-      )}. Heat blends recent activity, momentum and repository age; it is comparative, not a quality score. `
+      t(
+        "Tracking {count} repositories in {category}. Heat blends recent activity, momentum and repository age; it is comparative, not a quality score.",
+        { count: rows.length, category: categoryLabel(category) }
+      )
     ),
     el(
       "div",
       { class: "signals" },
       signalCell(
-        "Heat leader",
+        t("Heat leader"),
         leader
           ? [
               repoLink(leader, category, "signal-repo"),
@@ -219,13 +233,17 @@ export async function render(root, { category, client, signal }) {
                 text: formatScore(leader.heat.total),
               }),
             ]
-          : [el("span", { class: "muted", text: "Not scored yet" })],
+          : [el("span", { class: "muted", text: t("Not scored yet") })],
         leader
-          ? [`Total heat · 0–100 · ${scored.length} repositories scored`]
-          : ["The latest snapshot has no score rows."]
+          ? [
+              t("Total heat · 0–100 · {count} repositories scored", {
+                count: scored.length,
+              }),
+            ]
+          : [t("The latest snapshot has no score rows.")]
       ),
       signalCell(
-        "Largest star gain",
+        t("Largest star gain"),
         movers.items.length
           ? [
               repoLink(movers.items[0], category, "signal-repo"),
@@ -237,24 +255,33 @@ export async function render(root, { category, client, signal }) {
           : [
               el("span", {
                 class: "muted",
-                text: bundle.previousDate ? "No positive gains" : "Awaiting baseline",
+                text: t(bundle.previousDate ? "No positive gains" : "Awaiting baseline"),
               }),
             ],
         bundle.previousDate
           ? [
-              `Since ${formatDateKey(bundle.previousDate)}`,
-              gapDays === 1 ? " · 1 day" : ` · ${gapDays} days`,
-              ` · ${movers.comparableCount} of ${movers.totalCount} comparable`,
+              t("Since {date}", { date: localizedDate(bundle.previousDate) }),
+              gapDays === 1
+                ? t(" · 1 day")
+                : t(" · {count} days", { count: gapDays }),
+              t(" · {comparable} of {total} comparable", {
+                comparable: movers.comparableCount,
+                total: movers.totalCount,
+              }),
             ]
           : bundle.previousError
-            ? ["The earlier snapshot could not be read; deltas are unavailable."]
-            : ["This is the first snapshot. Deltas appear after the next daily run."]
+            ? [t("The earlier snapshot could not be read; deltas are unavailable.")]
+            : [t("This is the first snapshot. Deltas appear after the next daily run.")]
       ),
       signalCell(
-        "Snapshot",
-        [el("span", { text: formatDateKey(bundle.date) })],
+        t("Snapshot"),
+        [el("span", { text: localizedDate(bundle.date) })],
         [
-          `${formatAgeDays(ageDays)} · ${scored.length} of ${rows.length} scored`,
+          t("{age} · {scored} of {total} scored", {
+            age: localizedAge(ageDays),
+            scored: scored.length,
+            total: rows.length,
+          }),
         ]
       )
     )
@@ -267,25 +294,25 @@ export async function render(root, { category, client, signal }) {
       "div",
       { class: "kpi" },
       el("div", { class: "kpi-value", text: String(rows.length) }),
-      el("p", { class: "kpi-label", text: "Repositories" })
+      el("p", { class: "kpi-label", text: t("Repositories") })
     ),
     el(
       "div",
       { class: "kpi" },
       el("div", { class: "kpi-value", text: String(scored.length) }),
-      el("p", { class: "kpi-label", text: "Scored" })
+      el("p", { class: "kpi-label", text: t("Scored") })
     ),
     el(
       "div",
       { class: "kpi" },
       el("div", { class: "kpi-value", text: formatCompact(starTotal) }),
-      el("p", { class: "kpi-label", text: "Total stars" })
+      el("p", { class: "kpi-label", text: t("Total stars") })
     ),
     el(
       "div",
       { class: "kpi" },
       el("div", { class: "kpi-value", text: String(languageTotal) }),
-      el("p", { class: "kpi-label", text: "Languages" })
+      el("p", { class: "kpi-label", text: t("Languages") })
     )
   );
 
@@ -293,10 +320,10 @@ export async function render(root, { category, client, signal }) {
   if (ageDays > 2) {
     notices.push(
       notice(
-        el("strong", { text: "This snapshot is getting old. " }),
-        `The newest file is ${formatAgeDays(
-          ageDays
-        )}; the daily update may have stalled.`
+        el("strong", { text: t("This snapshot is getting old. ") }),
+        t("The newest file is {age}; the daily update may have stalled.", {
+          age: localizedAge(ageDays),
+        })
       )
     );
   }
@@ -304,108 +331,136 @@ export async function render(root, { category, client, signal }) {
     const scoresAreNewer = heatMismatch > bundle.date;
     notices.push(
       notice(
-        el("strong", { text: "Scores and snapshot differ. " }),
+        el("strong", { text: t("Scores and snapshot differ. ") }),
         scoresAreNewer
-          ? `Heat has been calculated for ${formatDateKey(
-              heatMismatch
-            )}, but the newest snapshot file is ${formatDateKey(
-              bundle.date
-            )}. Scores are withheld until the matching snapshot is available.`
-          : `Heat was last calculated on ${formatDateKey(
-              heatMismatch
-            )}, while this snapshot is from ${formatDateKey(
-              bundle.date
-            )}. Unscored repositories are shown as such.`
+          ? t(
+              "Heat has been calculated for {scoreDate}, but the newest snapshot file is {snapshotDate}. Scores are withheld until the matching snapshot is available.",
+              {
+                scoreDate: localizedDate(heatMismatch),
+                snapshotDate: localizedDate(bundle.date),
+              }
+            )
+          : t(
+              "Heat was last calculated on {scoreDate}, while this snapshot is from {snapshotDate}. Unscored repositories are shown as such.",
+              {
+                scoreDate: localizedDate(heatMismatch),
+                snapshotDate: localizedDate(bundle.date),
+              }
+            )
       )
     );
   }
 
   const heatPanel = el(
     "section",
-    { class: "panel", "aria-label": "Heat leaders" },
+    { class: "panel", "aria-label": t("Heat leaders") },
     sectionHead(
-      "Heat leaders",
+      t("Heat leaders"),
       scored.length
-        ? `Top ${Math.min(12, scored.length)} of ${scored.length} scored`
-        : "No scored repositories"
+        ? t("Top {shown} of {scored} scored", {
+            shown: Math.min(12, scored.length),
+            scored: scored.length,
+          })
+        : t("No scored repositories")
     ),
     scored.length
       ? renderRankBars(rows, { category, limit: 12 })
       : emptyBlock({
-          label: "Scores unavailable",
-          title: "No heat scores in this snapshot",
-          body: "The ranking will populate when score.py has calculated heat for the same snapshot date.",
+          label: t("Scores unavailable"),
+          title: t("No heat scores in this snapshot"),
+          body: t(
+            "The ranking will populate when score.py has calculated heat for the same snapshot date."
+          ),
         }),
     el(
       "p",
       { class: "panel-foot" },
-      el("a", { href: buildRankingsHash(category) }, "All rankings →")
+      el("a", { href: buildRankingsHash(category) }, t("All rankings →"))
     )
   );
 
   const moversPanel = el(
     "section",
-    { class: "panel", "aria-label": "Star movers" },
+    { class: "panel", "aria-label": t("Star movers") },
     sectionHead(
-      "Movers",
+      t("Movers"),
       bundle.previousDate
-        ? `Stars since ${formatDateKey(bundle.previousDate)}`
+        ? t("Stars since {date}", { date: localizedDate(bundle.previousDate) })
         : bundle.previousError
-          ? "History unavailable"
-          : "No earlier snapshot"
+          ? t("History unavailable")
+          : t("No earlier snapshot")
     ),
     movers.items.length
       ? moverList(movers.items, bundle, category)
       : emptyBlock(
           bundle.previousDate
             ? {
-                label: "No gains",
-                title: `Nothing rose since ${formatDateKey(bundle.previousDate)}`,
-                body: "Star totals were flat or lower across the comparable repositories.",
+                label: t("No gains"),
+                title: t("Nothing rose since {date}", {
+                  date: localizedDate(bundle.previousDate),
+                }),
+                body: t(
+                  "Star totals were flat or lower across the comparable repositories."
+                ),
               }
             : bundle.previousError
               ? {
-                  label: "History unavailable",
-                  title: "The earlier snapshot could not be read",
-                  body: "The latest snapshot is shown. Deltas and sparklines return when the data service recovers.",
+                  label: t("History unavailable"),
+                  title: t("The earlier snapshot could not be read"),
+                  body: t(
+                    "The latest snapshot is shown. Deltas and sparklines return when the data service recovers."
+                  ),
                 }
               : {
-                  label: "First snapshot",
-                  title: "Momentum starts with the next snapshot",
-                  body: "The next daily run adds the first comparison.",
+                  label: t("First snapshot"),
+                  title: t("Momentum starts with the next snapshot"),
+                  body: t("The next daily run adds the first comparison."),
                 }
         ),
     bundle.previousDate
       ? el(
           "p",
-          { class: "panel-foot", text: `${movers.comparableCount} of ${movers.totalCount} repositories have an earlier snapshot.` }
+          {
+            class: "panel-foot",
+            text: t(
+              "{comparable} of {total} repositories have an earlier snapshot.",
+              {
+                comparable: movers.comparableCount,
+                total: movers.totalCount,
+              }
+            ),
+          }
         )
       : null
   );
 
   const pulsePanel = el(
     "section",
-    { class: "panel", "aria-label": "Stars tracked over time" },
+    { class: "panel", "aria-label": t("Stars tracked over time") },
     sectionHead(
-      "Stars tracked",
+      t("Stars tracked"),
       trend
-        ? `${trendPoints.length} snapshots sampled`
+        ? t("{count} snapshots sampled", { count: trendPoints.length })
         : bundle.previousError
-          ? "History unavailable"
-          : "First snapshot"
+          ? t("History unavailable")
+          : t("First snapshot")
     ),
     trend ||
       emptyBlock(
         bundle.previousError
           ? {
-              label: "History unavailable",
-              title: "The earlier snapshot could not be read",
-              body: "No line is drawn from a single point. The chart returns when earlier snapshots are readable again.",
+              label: t("History unavailable"),
+              title: t("The earlier snapshot could not be read"),
+              body: t(
+                "No line is drawn from a single point. The chart returns when earlier snapshots are readable again."
+              ),
             }
           : {
-              label: "Building history",
-              title: "The trend starts with the next snapshot",
-              body: "Totals follow the repositories present in each sampled snapshot, so roster changes can move the line.",
+              label: t("Building history"),
+              title: t("The trend starts with the next snapshot"),
+              body: t(
+                "Totals follow the repositories present in each sampled snapshot, so roster changes can move the line."
+              ),
             }
       ),
     trend
@@ -413,8 +468,9 @@ export async function render(root, { category, client, signal }) {
           "p",
           {
             class: "panel-foot",
-            text:
-              "Totals follow the repositories present in each sampled snapshot.",
+            text: t(
+              "Totals follow the repositories present in each sampled snapshot."
+            ),
           }
         )
       : null
@@ -422,14 +478,16 @@ export async function render(root, { category, client, signal }) {
 
   const recentPanel = el(
     "section",
-    { class: "panel", "aria-label": "Recently created repositories" },
-    sectionHead("Recently created", "Youngest in this snapshot"),
+    { class: "panel", "aria-label": t("Recently created repositories") },
+    sectionHead(t("Recently created"), t("Youngest in this snapshot")),
     recent.length
       ? recentList(recent, category)
       : emptyBlock({
-          label: "No creation dates",
-          title: "Creation dates are unavailable",
-          body: "The snapshot does not include created_at values for these repositories.",
+          label: t("No creation dates"),
+          title: t("Creation dates are unavailable"),
+          body: t(
+            "The snapshot does not include created_at values for these repositories."
+          ),
         })
   );
 
