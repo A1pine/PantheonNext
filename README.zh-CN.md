@@ -1,6 +1,6 @@
 <div align="center">
   
-# **且看[封神演义](https://a1pine.github.io/PantheonNext/)**
+# **且看[封神演义](https://blog.xuningtan.com/PantheonNext/)**
 </div>
 
 <div align="center">

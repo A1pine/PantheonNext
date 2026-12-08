@@ -38,7 +38,7 @@ In traditional research models, researchers often spend enormous amounts of time
 
 ### Visit the dashboard
 
-Open [https://a1pine.github.io/PantheonNext/](https://a1pine.github.io/PantheonNext/) in a modern browser. No account or upload is required.
+Open [https://blog.xuningtan.com/PantheonNext/](https://blog.xuningtan.com/PantheonNext/) in a modern browser. No account or upload is required.
 
 - `#/overview/science` — current leaders, movers, star history and recently created projects
 - `#/rankings/science` — search, filter, sort and compare repositories
@@ -53,6 +53,12 @@ Open [https://a1pine.github.io/PantheonNext/](https://a1pine.github.io/PantheonN
 ```
 
 See [RUN_LOCAL.md](./RUN_LOCAL.md) for token setup, data refresh and test commands. `fetch_stats.py` validates `PANTHEON_TOKEN` with a cheap rate-limit query before scanning; an invalid or expired token exits non-zero without writing a partial snapshot.
+
+### Deployment
+
+GitHub Pages serves `main` at [https://blog.xuningtan.com/PantheonNext/](https://blog.xuningtan.com/PantheonNext/); every push to `main` rebuilds the site, including the daily data commits.
+
+Cloudflare Pages is a good optional alternative for preview deployments and edge delivery. Connect the repository in the Cloudflare dashboard, choose **None** as the framework preset, leave the build command empty, and set the output directory to `/`. No `wrangler.toml` is required. The current `blog.xuningtan.com/PantheonNext/` path is served by GitHub Pages, so use a `*.pages.dev` address or a separate custom subdomain for Cloudflare rather than reusing that path.
 
 ### Snapshot history
 
