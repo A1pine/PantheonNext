@@ -1,23 +1,27 @@
 {
   "version": 1,
-  "generated_at": "2026-12-09T01:43:37Z",
+  "generated_at": "2026-12-10T06:10:18Z",
   "categories": {
     "science": {
       "dates": [
+        "20261210",
         "20261209",
         "20261208"
       ],
       "files": {
+        "20261210": "science_20261210.json",
         "20261209": "science_20261209.json",
         "20261208": "science_20261208.json"
       }
     },
     "general": {
       "dates": [
+        "20261210",
         "20261209",
         "20261208"
       ],
       "files": {
+        "20261210": "general_20261210.json",
         "20261209": "general_20261209.json",
         "20261208": "general_20261208.json"
       }
