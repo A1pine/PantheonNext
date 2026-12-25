@@ -1,263 +1,263 @@
 [
   {
-    "repo": "RUC-NLPIR/Arbor",
-    "created_at": "2026-05-31T16:42:47Z",
-    "heat_1d": 35.23,
-    "heat_3d": 0.05,
-    "heat_7d": 35.23,
-    "total_heat": 24.68,
+    "repo": "HKUDS/DeepTutor",
+    "created_at": "2025-12-28T15:35:54Z",
+    "heat_1d": 13.66,
+    "heat_3d": 44.63,
+    "heat_7d": 12.38,
+    "total_heat": 22.57,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "mvanhorn/last30days-skill",
     "created_at": "2026-01-23T20:37:37Z",
-    "heat_1d": 21.07,
-    "heat_3d": 21.72,
-    "heat_7d": 21.91,
-    "total_heat": 21.52,
+    "heat_1d": 21.95,
+    "heat_3d": 21.45,
+    "heat_7d": 21.66,
+    "total_heat": 21.71,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "aiming-lab/MetaClaw",
-    "created_at": "2026-03-09T13:47:13Z",
-    "heat_1d": 0.0,
-    "heat_3d": 26.5,
-    "heat_7d": 26.5,
-    "total_heat": 15.9,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "GAIR-NLP/ASI-Evolve",
-    "created_at": "2026-03-27T06:50:39Z",
-    "heat_1d": 32.44,
-    "heat_3d": 0.02,
-    "heat_7d": 0.02,
-    "total_heat": 12.99,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "HKUDS/DeepTutor",
-    "created_at": "2025-12-28T15:35:54Z",
-    "heat_1d": 13.13,
-    "heat_3d": 12.6,
-    "heat_7d": 12.01,
-    "total_heat": 12.63,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "Orchestra-Research/AI-Research-SKILLs",
-    "created_at": "2025-11-03T06:13:06Z",
-    "heat_1d": 27.33,
-    "heat_3d": 1.9,
-    "heat_7d": 1.48,
-    "total_heat": 11.95,
-    "age_penalty": 0.9,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "Galaxy-Dawn/claude-scholar",
-    "created_at": "2026-01-27T10:32:17Z",
-    "heat_1d": 0.46,
-    "heat_3d": 0.66,
-    "heat_7d": 37.37,
-    "total_heat": 11.59,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "wentorai/Research-Claw",
-    "created_at": "2026-03-09T07:54:53Z",
-    "heat_1d": 25.09,
-    "heat_3d": 0.0,
-    "heat_7d": 0.0,
-    "total_heat": 10.04,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "trevin-creator/autoresearch-mlx",
-    "created_at": "2026-03-08T11:46:25Z",
-    "heat_1d": 24.44,
-    "heat_3d": 0.02,
-    "heat_7d": 0.03,
-    "total_heat": 9.79,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "wentorai/research-plugins",
-    "created_at": "2026-03-09T14:01:59Z",
-    "heat_1d": 0.15,
-    "heat_3d": 0.07,
-    "heat_7d": 27.33,
-    "total_heat": 8.28,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "Runchuan-BU/BioClaw",
-    "created_at": "2026-02-26T01:14:56Z",
-    "heat_1d": 20.39,
-    "heat_3d": 0.0,
-    "heat_7d": 0.0,
-    "total_heat": 8.16,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "mattprusak/autoresearch-genealogy",
-    "created_at": "2026-03-18T17:57:50Z",
-    "heat_1d": 11.37,
-    "heat_3d": 7.73,
-    "heat_7d": 3.43,
-    "total_heat": 7.9,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "K-Dense-AI/claude-scientific-writer",
-    "created_at": "2025-10-27T06:52:45Z",
-    "heat_1d": 0.08,
-    "heat_3d": 23.64,
-    "heat_7d": 0.14,
-    "total_heat": 7.16,
-    "age_penalty": 0.89,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "HKUDS/AI-Researcher",
-    "created_at": "2025-03-11T12:48:38Z",
-    "heat_1d": 0.61,
-    "heat_3d": 0.47,
-    "heat_7d": 20.88,
-    "total_heat": 6.65,
-    "age_penalty": 0.45,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "mshumer/autonomous-researcher",
-    "created_at": "2025-11-19T17:55:50Z",
-    "heat_1d": 0.0,
-    "heat_3d": 21.39,
-    "heat_7d": 0.0,
-    "total_heat": 6.42,
-    "age_penalty": 0.93,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "stanford-oval/storm",
-    "created_at": "2024-03-24T16:23:39Z",
-    "heat_1d": 11.1,
-    "heat_3d": 0.33,
-    "heat_7d": 0.28,
-    "total_heat": 4.62,
-    "age_penalty": 0.3,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "karpathy/autoresearch",
     "created_at": "2026-03-06T22:00:43Z",
-    "heat_1d": 5.42,
-    "heat_3d": 3.92,
-    "heat_7d": 3.97,
-    "total_heat": 4.54,
+    "heat_1d": 4.8,
+    "heat_3d": 4.46,
+    "heat_7d": 38.79,
+    "total_heat": 14.89,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
-    "repo": "gaotiexinqu/OneResearchClaw",
-    "created_at": "2026-04-20T08:39:50Z",
-    "heat_1d": 0.0,
-    "heat_3d": 0.0,
-    "heat_7d": 15.0,
-    "total_heat": 4.5,
+    "repo": "Ar9av/PaperOrchestra",
+    "created_at": "2026-04-09T15:20:37Z",
+    "heat_1d": 35.47,
+    "heat_3d": 0.1,
+    "heat_7d": 0.09,
+    "total_heat": 14.25,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
-    "repo": "wanshuiyin/Auto-claude-code-research-in-sleep",
-    "created_at": "2026-03-10T07:31:45Z",
-    "heat_1d": 3.74,
-    "heat_3d": 4.16,
-    "heat_7d": 3.21,
-    "total_heat": 3.71,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "allenai/codescientist",
-    "created_at": "2025-03-10T22:34:12Z",
-    "heat_1d": 7.8,
-    "heat_3d": 0.0,
-    "heat_7d": 0.0,
-    "total_heat": 3.12,
-    "age_penalty": 0.45,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "sjtu-sai-agents/MagiClaw",
-    "created_at": "2026-03-25T12:37:23Z",
-    "heat_1d": 7.22,
-    "heat_3d": 0.0,
-    "heat_7d": 0.0,
-    "total_heat": 2.89,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "Zaoqu-Liu/ScienceClaw",
-    "created_at": "2026-03-05T07:28:27Z",
-    "heat_1d": 0.0,
-    "heat_3d": 6.82,
+    "repo": "beita6969/ScienceClaw",
+    "created_at": "2026-03-11T12:17:51Z",
+    "heat_1d": 33.57,
+    "heat_3d": 0.02,
     "heat_7d": 0.02,
-    "total_heat": 2.05,
+    "total_heat": 13.44,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "Leey21/awesome-ai-research-writing",
+    "created_at": "2026-01-30T07:59:30Z",
+    "heat_1d": 26.73,
+    "heat_3d": 1.63,
+    "heat_7d": 1.29,
+    "total_heat": 11.56,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "mattprusak/autoresearch-genealogy",
+    "created_at": "2026-03-18T17:57:50Z",
+    "heat_1d": 10.0,
+    "heat_3d": 10.49,
+    "heat_7d": 4.73,
+    "total_heat": 8.57,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "TianGzlab/OmicsClaw",
+    "created_at": "2026-03-14T08:55:30Z",
+    "heat_1d": 20.47,
+    "heat_3d": 0.0,
+    "heat_7d": 0.0,
+    "total_heat": 8.19,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "aiming-lab/MetaClaw",
+    "created_at": "2026-03-09T13:47:13Z",
+    "heat_1d": 0.08,
+    "heat_3d": 0.02,
+    "heat_7d": 26.27,
+    "total_heat": 7.92,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "xjtulyc/MedgeClaw",
+    "created_at": "2026-02-24T16:45:00Z",
+    "heat_1d": 19.2,
+    "heat_3d": 0.05,
+    "heat_7d": 0.02,
+    "total_heat": 7.7,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "K-Dense-AI/claude-scientific-writer",
+    "created_at": "2025-10-27T06:52:45Z",
+    "heat_1d": 0.33,
+    "heat_3d": 23.54,
+    "heat_7d": 0.17,
+    "total_heat": 7.24,
+    "age_penalty": 0.89,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "mshumer/autonomous-researcher",
+    "created_at": "2025-11-19T17:55:50Z",
+    "heat_1d": 0.08,
+    "heat_3d": 0.02,
+    "heat_7d": 22.63,
+    "total_heat": 6.83,
+    "age_penalty": 0.93,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "drpedapati/sciclaw",
+    "created_at": "2026-02-12T12:56:00Z",
+    "heat_1d": 15.03,
+    "heat_3d": 0.0,
+    "heat_7d": 0.0,
+    "total_heat": 6.01,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
   },
   {
     "repo": "mims-harvard/ToolUniverse",
     "created_at": "2025-03-03T21:09:47Z",
-    "heat_1d": 2.52,
-    "heat_3d": 1.13,
-    "heat_7d": 1.34,
-    "total_heat": 1.75,
+    "heat_1d": 8.86,
+    "heat_3d": 3.77,
+    "heat_7d": 2.4,
+    "total_heat": 5.4,
     "age_penalty": 0.43,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
-    "repo": "EvoScientist/EvoScientist",
-    "created_at": "2026-01-26T11:19:26Z",
-    "heat_1d": 2.21,
-    "heat_3d": 0.75,
-    "heat_7d": 0.59,
-    "total_heat": 1.29,
+    "repo": "SakanaAI/AI-Scientist-v2",
+    "created_at": "2025-04-08T06:37:25Z",
+    "heat_1d": 0.08,
+    "heat_3d": 14.98,
+    "heat_7d": 0.15,
+    "total_heat": 4.57,
+    "age_penalty": 0.5,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "gaotiexinqu/OneResearchClaw",
+    "created_at": "2026-04-20T08:39:50Z",
+    "heat_1d": 0.08,
+    "heat_3d": 0.02,
+    "heat_7d": 15.0,
+    "total_heat": 4.54,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "stanford-oval/storm",
+    "created_at": "2024-03-24T16:23:39Z",
+    "heat_1d": 0.24,
+    "heat_3d": 0.34,
+    "heat_7d": 11.13,
+    "total_heat": 3.54,
+    "age_penalty": 0.3,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "wanshuiyin/Auto-claude-code-research-in-sleep",
+    "created_at": "2026-03-10T07:31:45Z",
+    "heat_1d": 2.76,
+    "heat_3d": 3.74,
+    "heat_7d": 3.15,
+    "total_heat": 3.17,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "yxbian23/research-mate",
+    "created_at": "2026-03-17T00:45:27Z",
+    "heat_1d": 3.72,
+    "heat_3d": 0.0,
+    "heat_7d": 3.72,
+    "total_heat": 2.6,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
   },
   {
     "repo": "aipoch/open-science",
     "created_at": "2026-07-03T02:50:10Z",
-    "heat_1d": 0.99,
-    "heat_3d": 1.5,
-    "heat_7d": 1.26,
-    "total_heat": 1.23,
+    "heat_1d": 2.6,
+    "heat_3d": 0.94,
+    "heat_7d": 1.15,
+    "total_heat": 1.67,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "OvOhao/auto-paper-collecter",
+    "created_at": "2026-06-25T06:10:54Z",
+    "heat_1d": 3.76,
+    "heat_3d": 0.0,
+    "heat_7d": 0.0,
+    "total_heat": 1.5,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "created_at": "2025-11-03T06:13:06Z",
+    "heat_1d": 1.3,
+    "heat_3d": 1.63,
+    "heat_7d": 1.51,
+    "total_heat": 1.46,
+    "age_penalty": 0.9,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "lbx154/Argus",
+    "created_at": "2026-08-05T16:29:46Z",
+    "heat_1d": 0.08,
+    "heat_3d": 1.6,
+    "heat_7d": 0.65,
+    "total_heat": 0.71,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
   },
   {
     "repo": "WUBING2023/PaperSpine",
     "created_at": "2026-05-17T08:37:31Z",
-    "heat_1d": 1.15,
-    "heat_3d": 0.96,
-    "heat_7d": 0.8,
-    "total_heat": 0.99,
+    "heat_1d": 0.57,
+    "heat_3d": 0.76,
+    "heat_7d": 0.79,
+    "total_heat": 0.69,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "synthetic-sciences/openscience",
+    "created_at": "2026-07-03T15:06:45Z",
+    "heat_1d": 0.81,
+    "heat_3d": 0.67,
+    "heat_7d": 0.47,
+    "total_heat": 0.67,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "PKU-YuanGroup/OpenAI4S",
+    "created_at": "2026-07-06T00:34:35Z",
+    "heat_1d": 0.33,
+    "heat_3d": 1.23,
+    "heat_7d": 0.54,
+    "total_heat": 0.66,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
   },
   {
     "repo": "ResearAI/OpenScience",
@@ -267,407 +267,377 @@
     "heat_7d": 2.12,
     "total_heat": 0.64,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "lbx154/Argus",
-    "created_at": "2026-08-05T16:29:46Z",
-    "heat_1d": 0.0,
-    "heat_3d": 1.5,
-    "heat_7d": 0.64,
-    "total_heat": 0.64,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "PKU-YuanGroup/OpenAI4S",
-    "created_at": "2026-07-06T00:34:35Z",
-    "heat_1d": 0.23,
-    "heat_3d": 1.13,
-    "heat_7d": 0.49,
-    "total_heat": 0.58,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "ai4s-research/open-science",
-    "created_at": "2026-07-03T09:22:31Z",
-    "heat_1d": 0.31,
-    "heat_3d": 0.61,
-    "heat_7d": 0.54,
-    "total_heat": 0.47,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "SakanaAI/AI-Scientist",
-    "created_at": "2024-08-12T09:32:55Z",
-    "heat_1d": 0.61,
-    "heat_3d": 0.28,
-    "heat_7d": 0.27,
-    "total_heat": 0.41,
-    "age_penalty": 0.3,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "Biajin-PKU/PaperIndex",
-    "created_at": "2026-03-15T11:54:21Z",
-    "heat_1d": 0.0,
-    "heat_3d": 1.3,
-    "heat_7d": 0.0,
-    "total_heat": 0.39,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "synthetic-sciences/openscience",
-    "created_at": "2026-07-03T15:06:45Z",
-    "heat_1d": 0.31,
-    "heat_3d": 0.52,
-    "heat_7d": 0.38,
-    "total_heat": 0.39,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "Rimagination/scansci-pdf",
     "created_at": "2026-05-02T20:17:01Z",
-    "heat_1d": 0.31,
+    "heat_1d": 0.65,
     "heat_3d": 0.47,
-    "heat_7d": 0.38,
-    "total_heat": 0.38,
+    "heat_7d": 0.46,
+    "total_heat": 0.54,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "ResearAI/DeepScientist",
-    "created_at": "2025-09-26T05:32:16Z",
-    "heat_1d": 0.23,
-    "heat_3d": 0.26,
-    "heat_7d": 0.62,
-    "total_heat": 0.36,
-    "age_penalty": 0.83,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "aiming-lab/AutoResearchClaw",
     "created_at": "2026-03-15T03:38:49Z",
-    "heat_1d": 0.53,
-    "heat_3d": 0.21,
-    "heat_7d": 0.17,
-    "total_heat": 0.33,
+    "heat_1d": 0.73,
+    "heat_3d": 0.42,
+    "heat_7d": 0.27,
+    "total_heat": 0.5,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "Galaxy-Dawn/claude-scholar",
+    "created_at": "2026-01-27T10:32:17Z",
+    "heat_1d": 0.49,
+    "heat_3d": 0.44,
+    "heat_7d": 0.57,
+    "total_heat": 0.5,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "TobiasBlask/open-paper-machine",
+    "created_at": "2026-02-21T07:40:13Z",
+    "heat_1d": 1.19,
+    "heat_3d": 0.0,
+    "heat_7d": 0.0,
+    "total_heat": 0.48,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "whotto/AI_Automated_Research_Workflow",
+    "created_at": "2025-02-21T07:09:52Z",
+    "heat_1d": 0.97,
+    "heat_3d": 0.0,
+    "heat_7d": 0.0,
+    "total_heat": 0.39,
+    "age_penalty": 0.41,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "albert-ying/autonomous-lab",
+    "created_at": "2026-02-13T15:08:53Z",
+    "heat_1d": 0.95,
+    "heat_3d": 0.0,
+    "heat_7d": 0.0,
+    "total_heat": 0.38,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "HKUDS/AI-Researcher",
+    "created_at": "2025-03-11T12:48:38Z",
+    "heat_1d": 0.08,
+    "heat_3d": 0.34,
+    "heat_7d": 0.79,
+    "total_heat": 0.37,
+    "age_penalty": 0.45,
+    "calculated_at": "20261225"
   },
   {
     "repo": "knowjoby/autonomous-research-lab",
     "created_at": "2026-03-04T11:29:03Z",
-    "heat_1d": 0.31,
-    "heat_3d": 0.28,
-    "heat_7d": 0.28,
-    "total_heat": 0.29,
+    "heat_1d": 0.33,
+    "heat_3d": 0.3,
+    "heat_7d": 0.29,
+    "total_heat": 0.3,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "SakanaAI/AI-Scientist",
+    "created_at": "2024-08-12T09:32:55Z",
+    "heat_1d": 0.24,
+    "heat_3d": 0.25,
+    "heat_7d": 0.27,
+    "total_heat": 0.25,
+    "age_penalty": 0.3,
+    "calculated_at": "20261225"
   },
   {
     "repo": "K-Dense-AI/k-dense-byok",
     "created_at": "2026-03-19T22:43:52Z",
-    "heat_1d": 0.23,
-    "heat_3d": 0.21,
-    "heat_7d": 0.3,
-    "total_heat": 0.25,
+    "heat_1d": 0.24,
+    "heat_3d": 0.25,
+    "heat_7d": 0.21,
+    "total_heat": 0.24,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "Alibaba-NLP/DeepResearch",
     "created_at": "2025-01-09T11:07:35Z",
-    "heat_1d": 0.31,
-    "heat_3d": 0.31,
-    "heat_7d": 0.09,
-    "total_heat": 0.24,
+    "heat_1d": 0.16,
+    "heat_3d": 0.34,
+    "heat_7d": 0.15,
+    "total_heat": 0.21,
     "age_penalty": 0.33,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "ClawBio/ClawBio",
-    "created_at": "2026-02-25T17:43:22Z",
-    "heat_1d": 0.31,
-    "heat_3d": 0.12,
-    "heat_7d": 0.14,
-    "total_heat": 0.2,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "AgentForceTeamOfficial/Baby-AIGS",
-    "created_at": "2024-11-11T13:44:25Z",
-    "heat_1d": 0.47,
-    "heat_3d": 0.0,
-    "heat_7d": 0.0,
-    "total_heat": 0.19,
-    "age_penalty": 0.3,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "Human-Agent-Society/CORAL",
-    "created_at": "2026-03-16T08:25:25Z",
-    "heat_1d": 0.15,
-    "heat_3d": 0.09,
-    "heat_7d": 0.13,
-    "total_heat": 0.13,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "SakanaAI/AI-Scientist-v2",
-    "created_at": "2025-04-08T06:37:25Z",
-    "heat_1d": 0.08,
-    "heat_3d": 0.14,
-    "heat_7d": 0.16,
-    "total_heat": 0.12,
-    "age_penalty": 0.5,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "OpenRaiser/NanoResearch",
-    "created_at": "2026-03-17T10:20:31Z",
-    "heat_1d": 0.23,
-    "heat_3d": 0.07,
-    "heat_7d": 0.04,
-    "total_heat": 0.12,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "snap-stanford/Biomni",
-    "created_at": "2025-03-19T21:06:53Z",
-    "heat_1d": 0.08,
-    "heat_3d": 0.09,
-    "heat_7d": 0.16,
-    "total_heat": 0.11,
-    "age_penalty": 0.46,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "xuzhougeng/wisp-science",
     "created_at": "2026-07-01T07:57:11Z",
-    "heat_1d": 0.0,
-    "heat_3d": 0.19,
-    "heat_7d": 0.1,
-    "total_heat": 0.09,
+    "heat_1d": 0.24,
+    "heat_3d": 0.27,
+    "heat_7d": 0.11,
+    "total_heat": 0.21,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
-    "repo": "OpenLAIR/dr-claw",
-    "created_at": "2026-02-26T05:03:51Z",
-    "heat_1d": 0.08,
-    "heat_3d": 0.09,
-    "heat_7d": 0.06,
-    "total_heat": 0.08,
+    "repo": "Human-Agent-Society/CORAL",
+    "created_at": "2026-03-16T08:25:25Z",
+    "heat_1d": 0.24,
+    "heat_3d": 0.12,
+    "heat_7d": 0.13,
+    "total_heat": 0.17,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "ur-whitelab/chemcrow-public",
-    "created_at": "2023-06-04T15:59:05Z",
-    "heat_1d": 0.08,
-    "heat_3d": 0.07,
-    "heat_7d": 0.05,
-    "total_heat": 0.07,
-    "age_penalty": 0.3,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "jimmc414/Kosmos",
-    "created_at": "2025-11-07T08:14:30Z",
-    "heat_1d": 0.15,
-    "heat_3d": 0.02,
-    "heat_7d": 0.01,
-    "total_heat": 0.07,
-    "age_penalty": 0.91,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "delibae/claude-prism",
     "created_at": "2026-02-20T05:19:42Z",
     "heat_1d": 0.08,
     "heat_3d": 0.07,
-    "heat_7d": 0.04,
-    "total_heat": 0.06,
+    "heat_7d": 0.07,
+    "total_heat": 0.08,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "OpenRaiser/NanoResearch",
+    "created_at": "2026-03-17T10:20:31Z",
+    "heat_1d": 0.08,
+    "heat_3d": 0.1,
+    "heat_7d": 0.05,
+    "total_heat": 0.08,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "RUC-NLPIR/Arbor",
+    "created_at": "2026-05-31T16:42:47Z",
+    "heat_1d": 0.08,
+    "heat_3d": 0.1,
+    "heat_7d": 0.05,
+    "total_heat": 0.08,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "SamuelSchmidgall/AgentLaboratory",
+    "created_at": "2025-01-08T02:00:51Z",
+    "heat_1d": 0.08,
+    "heat_3d": 0.05,
+    "heat_7d": 0.08,
+    "total_heat": 0.07,
+    "age_penalty": 0.33,
+    "calculated_at": "20261225"
   },
   {
     "repo": "mims-harvard/AutoScientists",
     "created_at": "2026-05-21T13:58:17Z",
     "heat_1d": 0.08,
+    "heat_3d": 0.1,
+    "heat_7d": 0.04,
+    "total_heat": 0.07,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "wentorai/research-plugins",
+    "created_at": "2026-03-09T14:01:59Z",
+    "heat_1d": 0.08,
     "heat_3d": 0.07,
-    "heat_7d": 0.02,
+    "heat_7d": 0.04,
+    "total_heat": 0.07,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "trevin-creator/autoresearch-mlx",
+    "created_at": "2026-03-08T11:46:25Z",
+    "heat_1d": 0.08,
+    "heat_3d": 0.05,
+    "heat_7d": 0.03,
     "total_heat": 0.06,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
-    "repo": "aristoteleo/PantheonOS",
-    "created_at": "2025-07-30T19:54:44Z",
+    "repo": "GAIR-NLP/ASI-Evolve",
+    "created_at": "2026-03-27T06:50:39Z",
     "heat_1d": 0.08,
-    "heat_3d": 0.05,
+    "heat_3d": 0.02,
+    "heat_7d": 0.03,
+    "total_heat": 0.05,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "TIGER-AI-Lab/OpenResearcher",
+    "created_at": "2026-02-03T00:34:05Z",
+    "heat_1d": 0.08,
+    "heat_3d": 0.02,
     "heat_7d": 0.02,
     "total_heat": 0.05,
-    "age_penalty": 0.72,
-    "calculated_at": "20261224"
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
   },
   {
-    "repo": "zaixizhang/STELLA",
-    "created_at": "2025-07-04T13:20:14Z",
-    "heat_1d": 0.08,
+    "repo": "snap-stanford/Biomni",
+    "created_at": "2025-03-19T21:06:53Z",
+    "heat_1d": 0.0,
     "heat_3d": 0.05,
-    "heat_7d": 0.02,
+    "heat_7d": 0.1,
     "total_heat": 0.05,
-    "age_penalty": 0.67,
-    "calculated_at": "20261224"
+    "age_penalty": 0.46,
+    "calculated_at": "20261225"
   },
   {
-    "repo": "sjtu-sai-agents/EvoMaster",
-    "created_at": "2026-01-26T15:28:07Z",
+    "repo": "ltjed/freephdlabor",
+    "created_at": "2025-10-20T01:59:07Z",
+    "heat_1d": 0.08,
+    "heat_3d": 0.02,
+    "heat_7d": 0.03,
+    "total_heat": 0.05,
+    "age_penalty": 0.87,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "wentorai/Research-Claw",
+    "created_at": "2026-03-09T07:54:53Z",
+    "heat_1d": 0.08,
+    "heat_3d": 0.02,
+    "heat_7d": 0.0,
+    "total_heat": 0.04,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "InternScience/Dolphin",
+    "created_at": "2024-12-08T07:18:55Z",
     "heat_1d": 0.08,
     "heat_3d": 0.02,
     "heat_7d": 0.01,
     "total_heat": 0.04,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "TheBlewish/Automated-AI-Web-Researcher-Ollama",
-    "created_at": "2024-11-20T07:50:38Z",
-    "heat_1d": 0.08,
-    "heat_3d": 0.0,
-    "heat_7d": 0.04,
-    "total_heat": 0.04,
     "age_penalty": 0.3,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
-    "repo": "SamuelSchmidgall/AgentLaboratory",
-    "created_at": "2025-01-08T02:00:51Z",
+    "repo": "ur-whitelab/chemcrow-public",
+    "created_at": "2023-06-04T15:59:05Z",
     "heat_1d": 0.0,
     "heat_3d": 0.05,
-    "heat_7d": 0.08,
-    "total_heat": 0.04,
-    "age_penalty": 0.33,
-    "calculated_at": "20261224"
+    "heat_7d": 0.04,
+    "total_heat": 0.03,
+    "age_penalty": 0.3,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "sapientinc/PRAXIST",
+    "created_at": "2026-08-27T14:20:58Z",
+    "heat_1d": 0.08,
+    "heat_3d": 0.0,
+    "heat_7d": 0.0,
+    "total_heat": 0.03,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "zaixizhang/STELLA",
+    "created_at": "2025-07-04T13:20:14Z",
+    "heat_1d": 0.0,
+    "heat_3d": 0.05,
+    "heat_7d": 0.02,
+    "total_heat": 0.02,
+    "age_penalty": 0.67,
+    "calculated_at": "20261225"
   },
   {
     "repo": "ZJU-REAL/Polaris",
     "created_at": "2026-07-22T18:28:44Z",
     "heat_1d": 0.0,
-    "heat_3d": 0.07,
-    "heat_7d": 0.06,
-    "total_heat": 0.04,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "JMGamma/autoBioResearch",
-    "created_at": "2026-03-20T21:13:00Z",
-    "heat_1d": 0.0,
     "heat_3d": 0.0,
-    "heat_7d": 0.11,
-    "total_heat": 0.03,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "thada2402/AutoResearchClaw",
-    "created_at": "2026-03-28T21:56:48Z",
-    "heat_1d": 0.0,
-    "heat_3d": 0.05,
-    "heat_7d": 0.0,
+    "heat_7d": 0.07,
     "total_heat": 0.02,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
-    "repo": "aitofound/ScienceIDE",
-    "created_at": "2026-09-11T02:33:51Z",
+    "repo": "Zaoqu-Liu/ScienceClaw",
+    "created_at": "2026-03-05T07:28:27Z",
     "heat_1d": 0.0,
-    "heat_3d": 0.05,
+    "heat_3d": 0.02,
     "heat_7d": 0.02,
-    "total_heat": 0.02,
+    "total_heat": 0.01,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "sjtu-sai-agents/EvoMaster",
+    "created_at": "2026-01-26T15:28:07Z",
+    "heat_1d": 0.0,
+    "heat_3d": 0.02,
+    "heat_7d": 0.01,
+    "total_heat": 0.01,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "aristoteleo/PantheonOS",
+    "created_at": "2025-07-30T19:54:44Z",
+    "heat_1d": 0.0,
+    "heat_3d": 0.02,
+    "heat_7d": 0.02,
+    "total_heat": 0.01,
+    "age_penalty": 0.72,
+    "calculated_at": "20261225"
   },
   {
     "repo": "HKUDS/Auto-Deep-Research",
     "created_at": "2025-02-16T05:28:50Z",
     "heat_1d": 0.0,
     "heat_3d": 0.02,
-    "heat_7d": 0.02,
+    "heat_7d": 0.01,
     "total_heat": 0.01,
     "age_penalty": 0.4,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
-    "repo": "Prismer-AI/Prismer",
-    "created_at": "2026-01-28T09:17:24Z",
-    "heat_1d": 0.0,
-    "heat_3d": 0.02,
-    "heat_7d": 0.01,
-    "total_heat": 0.01,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "ltjed/freephdlabor",
-    "created_at": "2025-10-20T01:59:07Z",
+    "repo": "TheBlewish/Automated-AI-Web-Researcher-Ollama",
+    "created_at": "2024-11-20T07:50:38Z",
     "heat_1d": 0.0,
     "heat_3d": 0.0,
-    "heat_7d": 0.02,
-    "total_heat": 0.01,
-    "age_penalty": 0.88,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "Technion-Kishony-lab/data-to-paper",
-    "created_at": "2023-06-17T09:31:27Z",
-    "heat_1d": 0.0,
-    "heat_3d": 0.02,
-    "heat_7d": 0.02,
+    "heat_7d": 0.03,
     "total_heat": 0.01,
     "age_penalty": 0.3,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
-    "repo": "wu-yc/LabClaw",
-    "created_at": "2026-03-06T03:31:14Z",
+    "repo": "jimmc414/Kosmos",
+    "created_at": "2025-11-07T08:14:30Z",
     "heat_1d": 0.0,
     "heat_3d": 0.02,
     "heat_7d": 0.01,
     "total_heat": 0.01,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "flonat/flonat-research",
-    "created_at": "2026-02-20T10:45:59Z",
-    "heat_1d": 0.0,
-    "heat_3d": 0.02,
-    "heat_7d": 0.01,
-    "total_heat": 0.01,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "age_penalty": 0.91,
+    "calculated_at": "20261225"
   },
   {
     "repo": "LMDHQ-0420/ResearchPilot-Skills",
     "created_at": "2026-06-04T14:08:54Z",
     "heat_1d": 0.0,
     "heat_3d": 0.0,
-    "heat_7d": 0.03,
+    "heat_7d": 0.02,
     "total_heat": 0.01,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "Lin-zhijie/grant-master",
@@ -677,7 +647,27 @@
     "heat_7d": 0.01,
     "total_heat": 0.01,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "aitofound/ScienceIDE",
+    "created_at": "2026-09-11T02:33:51Z",
+    "heat_1d": 0.0,
+    "heat_3d": 0.0,
+    "heat_7d": 0.02,
+    "total_heat": 0.01,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "sjtu-sai-agents/MagiClaw",
+    "created_at": "2026-03-25T12:37:23Z",
+    "heat_1d": 0.0,
+    "heat_3d": 0.0,
+    "heat_7d": 0.0,
+    "total_heat": 0.0,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
   },
   {
     "repo": "vukrosic/auto-research",
@@ -687,7 +677,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "Noel-Research-Group/Robochem_Flex",
@@ -697,7 +687,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "IDEA-XL/MolClaw",
@@ -707,7 +697,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "sciclaw/sciclaw",
@@ -717,7 +707,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "jameslemon2002/research-idea-explorer",
@@ -727,7 +717,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "THU-KEG/Awesome-AI-for-Research",
@@ -737,7 +727,7 @@
     "heat_7d": 0.01,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "nanoAgentTeam/research-claw",
@@ -747,7 +737,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "Schuture/Meissa",
@@ -757,7 +747,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "EurekaClaw/EurekaClaw",
@@ -767,7 +757,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "tsingyuai/scientify",
@@ -777,7 +767,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "nahisaho/sciclaw",
@@ -787,17 +777,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "TIGER-AI-Lab/OpenResearcher",
-    "created_at": "2026-02-03T00:34:05Z",
-    "heat_1d": 0.0,
-    "heat_3d": 0.0,
-    "heat_7d": 0.01,
-    "total_heat": 0.0,
-    "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "Peter-awe/KiwiFARS",
@@ -807,7 +787,27 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "thada2402/AutoResearchClaw",
+    "created_at": "2026-03-28T21:56:48Z",
+    "heat_1d": 0.0,
+    "heat_3d": 0.0,
+    "heat_7d": 0.0,
+    "total_heat": 0.0,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "JMGamma/autoBioResearch",
+    "created_at": "2026-03-20T21:13:00Z",
+    "heat_1d": 0.0,
+    "heat_3d": 0.0,
+    "heat_7d": 0.0,
+    "total_heat": 0.0,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
   },
   {
     "repo": "parle-ai/auto-research",
@@ -817,7 +817,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "tomoto0/auto-research",
@@ -827,7 +827,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "InternScience/DrClaw",
@@ -837,7 +837,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "shawnleeai/ScholarForge",
@@ -847,7 +847,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "ZhihaoAIRobotic/ClawPhD",
@@ -857,17 +857,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "langchain-ai/local-deep-researcher",
-    "created_at": "2024-12-04T23:57:20Z",
-    "heat_1d": 0.0,
-    "heat_3d": 0.0,
-    "heat_7d": 0.0,
-    "total_heat": 0.0,
-    "age_penalty": 0.3,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "NoviScl/Automated-AI-Researcher",
@@ -877,7 +867,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "Noietch/ResearchClaw",
@@ -887,7 +877,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "zjYao36/Auto-Research-Refine",
@@ -897,7 +887,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "AutoResearch/autora",
@@ -907,7 +897,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 0.3,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "NomaDamas/AutoRAG-Research",
@@ -917,7 +907,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 0.92,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "Lylll9436/Paper-Polish-Workflow-skill",
@@ -927,7 +917,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "K-Rohit-Reddy/Novelseek",
@@ -937,17 +927,17 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 0.85,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
-    "repo": "InternScience/Dolphin",
-    "created_at": "2024-12-08T07:18:55Z",
+    "repo": "allenai/codescientist",
+    "created_at": "2025-03-10T22:34:12Z",
     "heat_1d": 0.0,
     "heat_3d": 0.0,
     "heat_7d": 0.0,
     "total_heat": 0.0,
-    "age_penalty": 0.3,
-    "calculated_at": "20261224"
+    "age_penalty": 0.45,
+    "calculated_at": "20261225"
   },
   {
     "repo": "ashish-sadh/autoresearch",
@@ -957,7 +947,17 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "AgentForceTeamOfficial/Baby-AIGS",
+    "created_at": "2024-11-11T13:44:25Z",
+    "heat_1d": 0.0,
+    "heat_3d": 0.0,
+    "heat_7d": 0.0,
+    "total_heat": 0.0,
+    "age_penalty": 0.3,
+    "calculated_at": "20261225"
   },
   {
     "repo": "jarrycyx/openlens-ai",
@@ -967,7 +967,17 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 0.76,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "Runchuan-BU/BioClaw",
+    "created_at": "2026-02-26T01:14:56Z",
+    "heat_1d": 0.0,
+    "heat_3d": 0.0,
+    "heat_7d": 0.0,
+    "total_heat": 0.0,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
   },
   {
     "repo": "open-fars/openfars",
@@ -977,7 +987,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "Trichechusmanatusspinelessness258/Auto-Research-Refine",
@@ -987,7 +997,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "NVlabs/UniversalDeepResearch",
@@ -997,7 +1007,17 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 0.68,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
+  },
+  {
+    "repo": "wu-yc/LabClaw",
+    "created_at": "2026-03-06T03:31:14Z",
+    "heat_1d": 0.0,
+    "heat_3d": 0.0,
+    "heat_7d": 0.01,
+    "total_heat": 0.0,
+    "age_penalty": 1.0,
+    "calculated_at": "20261225"
   },
   {
     "repo": "tsinghua-fib-lab/OmniScientist",
@@ -1007,7 +1027,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 0.93,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "Biajin-PKU/ScholarForge",
@@ -1017,17 +1037,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
-  },
-  {
-    "repo": "MIRACLE-cowf/Powerful-Auto-Researcher",
-    "created_at": "2024-04-02T06:31:56Z",
-    "heat_1d": 0.0,
-    "heat_3d": 0.0,
-    "heat_7d": 0.0,
-    "total_heat": 0.0,
-    "age_penalty": 0.3,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "qzzqzzb/OpenClaudeScience",
@@ -1037,7 +1047,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "huang-sh/DeepScience",
@@ -1047,7 +1057,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "SuperJJ007/CSSwitch",
@@ -1057,7 +1067,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "JWM0203/Claude-Science-for-win",
@@ -1067,17 +1077,17 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
-    "repo": "sapientinc/PRAXIST",
-    "created_at": "2026-08-27T14:20:58Z",
+    "repo": "flonat/flonat-research",
+    "created_at": "2026-02-20T10:45:59Z",
     "heat_1d": 0.0,
     "heat_3d": 0.0,
     "heat_7d": 0.01,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "SuperJJ007/papermachine",
@@ -1087,7 +1097,7 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   },
   {
     "repo": "YihongT/CoAutoResearch",
@@ -1097,6 +1107,6 @@
     "heat_7d": 0.0,
     "total_heat": 0.0,
     "age_penalty": 1.0,
-    "calculated_at": "20261224"
+    "calculated_at": "20261225"
   }
 ]
